@@ -9,7 +9,7 @@ class UtilisateurRepository extends BDD {
 		$requete = $pdo->prepare("select * from utilisateur"); 
 		$requete->execute();
 		$utilisateurs =$requete->fetchAll(PDO::FETCH_ASSOC);
-		return $utilisateurs
+		return $utilisateurs; 
 	}
 
 	public function findById(int $id): ?Utilisateur{
