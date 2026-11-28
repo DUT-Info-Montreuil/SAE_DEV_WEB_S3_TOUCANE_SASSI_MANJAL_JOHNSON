@@ -1,0 +1,12 @@
+.env
+
+data/avatars/*
+!data/avatars/.gitkeep
+
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+*.log
+error_log
