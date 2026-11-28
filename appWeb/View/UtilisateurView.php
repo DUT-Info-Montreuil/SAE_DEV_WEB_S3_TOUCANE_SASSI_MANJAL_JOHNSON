@@ -11,17 +11,32 @@ class UtilisateurView
         <html lang="fr">
         <head>
             <meta charset="utf-8">
-            <title>Profil de <?= e($utilisateur->getPseudo()) ?></title>
+            <title>Profil de <?= e($utilisateur->getPseudo()) ?> - MULTIPLEX</title>
+            <link rel="stylesheet" href="css/style.css">
         </head>
         <body>
-        <h1>Mon Profil</h1>
-        <ul>
-            <li><strong>Pseudo :</strong> <?= e($utilisateur->getPseudo()) ?></li>
-            <li><strong>Adresse e-mail :</strong> <?= e($utilisateur->getEmail()) ?></li>
-        </ul>
+
+        <header>
+            <div class="nav-gauche">
+                <a href="index.php?module=catalogue&route=index" class="logo">MULTIPLEX</a>
+                <a href="index.php?module=catalogue&route=index" class="btn-nav">Catalogue</a>
+            </div>
+            <div class="nav-droite">
+                <a href="#" class="btn-nav">Notifications</a>
+                <a href="index.php?module=utilisateur&route=profil" class="btn-nav">Profil</a>
+            </div>
+        </header>
+
+        <main>
+            <h1>Mon Profil</h1>
+            <section class="bloc-profil">
+                <p><strong>Pseudo :</strong> <?= e($utilisateur->getPseudo()) ?></p>
+                <p><strong>Adresse e-mail :</strong> <?= e($utilisateur->getEmail()) ?></p>
+            </section>
+        </main>
+
         </body>
         </html>
         <?php
     }
 }
-
