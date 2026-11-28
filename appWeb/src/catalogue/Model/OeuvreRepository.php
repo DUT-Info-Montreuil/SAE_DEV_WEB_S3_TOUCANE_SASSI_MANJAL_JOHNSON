@@ -29,6 +29,29 @@ class OeuvreRepository extends BDD
         return $oeuvres;
     }
 
+    public function rechercherParTitre(string $recherche): array
+    {
+        $toutesLesOeuvres = $this->findAll();
+        $terme = strtolower(trim($recherche));
+
+        if ($terme === '') {
+            return $toutesLesOeuvres;
+        }
+
+//        $pdo = $this->getPDO();
+//        $requete = $pdo->prepare("SELECT * FROM oeuvre WHERE titre ILIKE :recherche");
+//        $requete->execute(['recherche' => '%' . $terme . '%']);
+
+        // Filtrage en mémoire en attendant la connexion BDD
+        $resultats = [];
+        foreach ($toutesLesOeuvres as $oeuvre) {
+            if (str_contains(strtolower($oeuvre->getTitre()), $terme)) {
+                $resultats[] = $oeuvre;
+            }
+        }
+        return $resultats;
+    }
+
     private function importerDepuisTmdb(): void
     {
         $apiKey = ''; // Ajoutez votre clé API TMDB ici quand vous l'aurez

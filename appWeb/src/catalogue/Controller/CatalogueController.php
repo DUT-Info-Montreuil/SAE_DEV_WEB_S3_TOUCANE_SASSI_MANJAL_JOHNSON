@@ -15,9 +15,17 @@ class CatalogueController
 
     public function index(): void
     {
-        $oeuvres = $this->oeuvreRepository->findAll();
+        $recherche = trim($_GET['q'] ?? '');
+
+        if ($recherche !== '') {
+            $oeuvres = $this->oeuvreRepository->rechercherParTitre($recherche);
+        } else {
+            $oeuvres = $this->oeuvreRepository->findAll();
+        }
+
         $estConnecte = isset($_SESSION['utilisateur_id']);
-        $this->catalogueView->afficherCatalogue($oeuvres, $estConnecte);
+        $this->catalogueView->afficherCatalogue($oeuvres, $estConnecte, $recherche);
     }
+
 }
 

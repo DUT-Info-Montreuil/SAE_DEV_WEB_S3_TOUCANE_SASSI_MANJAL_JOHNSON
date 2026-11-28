@@ -7,7 +7,7 @@ class CatalogueView
     /**
      * @param Oeuvre[] $oeuvres
      */
-    public function afficherCatalogue(array $oeuvres, bool $estConnecte): void
+    public function afficherCatalogue(array $oeuvres, bool $estConnecte, string $recherche = ''): void
     {
         ?>
         <!doctype html>
@@ -49,28 +49,35 @@ class CatalogueView
                 <a href="index.php?module=catalogue&route=index" class="btn-action">Réinitialiser</a>
             </div>
 
-            <section class="grille">
-                <?php foreach ($oeuvres as $oeuvre): ?>
-                    <article class="carte">
-                        <div class="carte-affiche">
-                            <?php if ($oeuvre->getAfficheUrl() !== null): ?>
-                                <img src="<?= e($oeuvre->getAfficheUrl()) ?>" alt="Affiche de <?= e($oeuvre->getTitre()) ?>">
-                            <?php else: ?>
-                                <span>Affiche</span>
-                            <?php endif; ?>
-                        </div>
-                        <h2 class="carte-titre">
-                            <?= e($oeuvre->getTitre()) ?>
-                            <?php if ($oeuvre->getDateSortie() !== null): ?>
-                                <?= e((string) $oeuvre->getDateSortie()) ?>
-                            <?php endif; ?>
-                        </h2>
-                        <p class="carte-meta">
-                            ★★★☆ 4.0 · <?= e($oeuvre->getType()) ?>
-                        </p>
-                    </article>
-                <?php endforeach; ?>
-            </section>
+            <?php if (empty($oeuvres)): ?>
+                <p class="aucun-resultat">
+                    Aucune œuvre trouvée pour « <?= e($recherche) ?> ».
+                </p>
+            <?php else: ?>
+                <section class="grille">
+                    <?php foreach ($oeuvres as $oeuvre): ?>
+                        <article class="carte">
+                            <div class="carte-affiche">
+                                <?php if ($oeuvre->getAfficheUrl() !== null): ?>
+                                    <img src="<?= e($oeuvre->getAfficheUrl()) ?>" alt="Affiche de <?= e($oeuvre->getTitre()) ?>">
+                                <?php else: ?>
+                                    <span>Affiche</span>
+                                <?php endif; ?>
+                            </div>
+                            <h2 class="carte-titre">
+                                <?= e($oeuvre->getTitre()) ?>
+                                <?php if ($oeuvre->getDateSortie() !== null): ?>
+                                    <?= e((string) $oeuvre->getDateSortie()) ?>
+                                <?php endif; ?>
+                            </h2>
+                            <p class="carte-meta">
+                                ★★★☆ 4.0 · <?= e($oeuvre->getType()) ?>
+                            </p>
+                        </article>
+                    <?php endforeach; ?>
+                </section>
+            <?php endif; ?>
+
 
         </main>
 
