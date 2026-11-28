@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../Commun/Xss.php';
+require_once __DIR__ . '/../../Commun/Xss.php';
 require_once __DIR__ . '/../Model/Oeuvre.php';
 
 class CatalogueView

@@ -1,7 +1,9 @@
 <?php
-require_once __DIR__ . '/BDD.php';
+
+require_once __DIR__ . '/../../Commun/BDD.php';
 require_once __DIR__ . '/Film.php';
 require_once __DIR__ . '/Serie.php';
+
 
 class OeuvreRepository extends BDD
 {
