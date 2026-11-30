@@ -7,6 +7,7 @@ abstract class Oeuvre
     protected ?string $synopsis;
     protected ?int $dateSortie;
     protected ?string $afficheUrl;
+    protected ?float $noteMoyenne = null;
 
     public function __construct(?int $id)
     {
@@ -18,6 +19,7 @@ abstract class Oeuvre
     public function getSynopsis(): ?string { return $this->synopsis; }
     public function getDateSortie(): ?int { return $this->dateSortie; }
     public function getAfficheUrl(): ?string { return $this->afficheUrl; }
+    public function getNoteMoyenne(): ?float { return $this->noteMoyenne; }
 
 }
 

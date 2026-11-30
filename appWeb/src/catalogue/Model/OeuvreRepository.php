@@ -1,111 +1,83 @@
 <?php
-
 require_once __DIR__ . '/../../Commun/BDD.php';
 require_once __DIR__ . '/Film.php';
 require_once __DIR__ . '/Serie.php';
 
-
 class OeuvreRepository extends BDD
 {
-    private array $oeuvresEnMemoire = [];
-
-    /**
-     * @return Oeuvre[]
-     */
+    /** @return Oeuvre[] */
     public function findAll(): array
     {
-        if (empty($this->oeuvresEnMemoire)) {
-            $this->importerDepuisTmdb();
-        }
-
-        $oeuvres = [];
-        foreach ($this->oeuvresEnMemoire as $ligne) {
-            if ($ligne['type'] === 'film') {
-                $oeuvres[] = Film::fromLigne($ligne);
-            } else {
-                $oeuvres[] = Serie::fromLigne($ligne);
-            }
-        }
-        return $oeuvres;
+        return $this->rechercherParTitre('');
     }
 
-    private function importerDepuisTmdb(): void
+    /** @return Oeuvre[] */
+    public function rechercherParTitre(string $recherche): array
     {
-        $apiKey = ''; // Ajoutez votre clé API TMDB ici quand vous l'aurez
+        return $this->rechercher(['q' => $recherche]);
+    }
 
-        if (!empty($apiKey)) {
-            // 1. Récupération des films populaires
-            $jsonFilms = @file_get_contents("https://themoviedb.org{$apiKey}&language=fr-FR&page=1");
-            if ($jsonFilms !== false) {
-                $dataFilms = json_decode($jsonFilms, true);
-                foreach ($dataFilms['results'] ?? [] as $item) {
-                    $this->oeuvresEnMemoire[] = [
-                        'type'        => 'film',
-                        'id'          => $item['id'],
-                        'titre'       => $item['title'],
-                        'synopsis'    => $item['overview'] ?? '',
-                        'date_sortie' => !empty($item['release_date']) ? (int) substr($item['release_date'], 0, 4) : null,
-                        'affiche_url' => !empty($item['poster_path']) ? 'https://tmdb.org' . $item['poster_path'] : null,
-                    ];
-                }
-            }
-
-            // 2. Récupération des séries populaires
-            $jsonSeries = @file_get_contents("https://themoviedb.org{$apiKey}&language=fr-FR&page=1");
-            if ($jsonSeries !== false) {
-                $dataSeries = json_decode($jsonSeries, true);
-                foreach ($dataSeries['results'] ?? [] as $item) {
-                    $this->oeuvresEnMemoire[] = [
-                        'type'        => 'serie',
-                        'id'          => $item['id'],
-                        'titre'       => $item['name'],
-                        'synopsis'    => $item['overview'] ?? '',
-                        'date_sortie' => !empty($item['first_air_date']) ? (int) substr($item['first_air_date'], 0, 4) : null,
-                        'affiche_url' => !empty($item['poster_path']) ? 'https://tmdb.org' . $item['poster_path'] : null,
-                    ];
-                }
-            }
-
-            if (!empty($this->oeuvresEnMemoire)) {
-                return;
-            }
+    /** @return Oeuvre[] */
+    public function rechercher(array $filtres): array
+    {
+        $terme = trim($filtres['q'] ?? '');
+        $sql = 'SELECT o.*, o.id_oeuvre AS id, o.type AS type_oeuvre,
+                    o.annee_sortie AS date_sortie, o.duree_minutes AS duree, n.note_moyenne
+                FROM oeuvre o
+                LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne FROM avis GROUP BY id_oeuvre) n
+                    ON n.id_oeuvre = o.id_oeuvre';
+        $parametres = [];
+        $conditions = [];
+        if ($terme !== '') {
+            self::$pdo->sqliteCreateFunction(
+                'multiplex_minuscules',
+                static fn(string $texte): string => mb_strtolower($texte, 'UTF-8'),
+                1,
+                PDO::SQLITE_DETERMINISTIC
+            );
+            $conditions[] = 'instr(multiplex_minuscules(o.titre), :recherche) > 0';
+            $parametres['recherche'] = mb_strtolower($terme, 'UTF-8');
         }
-
-        // Données de test sans api
-        $this->oeuvresEnMemoire = [
-            [
-                'type'        => 'film',
-                'id'          => 1,
-                'titre'       => 'Inception',
-                'synopsis'    => 'Un voleur qui s’infiltre dans les rêves...',
-                'date_sortie' => 2010,
-                'affiche_url' => 'https://tmdb.org/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg',
-            ],
-            [
-                'type'        => 'serie',
-                'id'          => 2,
-                'titre'       => 'Breaking Bad',
-                'synopsis'    => 'Un professeur de chimie atteint d’un cancer se lance dans la fabrication de méthamphétamine.',
-                'date_sortie' => 2008,
-                'affiche_url' => 'https://tmdb.org/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg',
-            ],
-            [
-                'type'        => 'film',
-                'id'          => 3,
-                'titre'       => 'Interstellar',
-                'synopsis'    => 'Une équipe d’explorateurs voyage à travers un trou de ver...',
-                'date_sortie' => 2014,
-                'affiche_url' => 'https://tmdb.org/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
-            ],
-            [
-                'type'        => 'serie',
-                'id'          => 4,
-                'titre'       => 'Stranger Things',
-                'synopsis'    => 'À Hawkins en 1983, la disparition d’un jeune garçon révèle des expériences secrètes.',
-                'date_sortie' => 2016,
-                'affiche_url' => 'https://tmdb.org/49WJfeN0moxb9IPfGn8AIqMGskD.jpg',
-            ],
+        if (!empty($filtres['type'])) {
+            $conditions[] = 'o.type = :type';
+            $parametres['type'] = $filtres['type'];
+        }
+        if (!empty($filtres['genre'])) {
+            $conditions[] = 'EXISTS (SELECT 1 FROM oeuvre_genre og WHERE og.id_oeuvre = o.id_oeuvre AND og.id_genre = :genre)';
+            $parametres['genre'] = $filtres['genre'];
+        }
+        if (!empty($filtres['annee'])) {
+            $conditions[] = 'o.annee_sortie = :annee';
+            $parametres['annee'] = $filtres['annee'];
+        }
+        if (($filtres['note'] ?? '') === 'sans_note') {
+            $conditions[] = 'n.note_moyenne IS NULL';
+        } elseif (isset($filtres['note']) && $filtres['note'] !== '') {
+            $conditions[] = 'n.note_moyenne >= CAST(:note AS REAL)';
+            $parametres['note'] = $filtres['note'];
+        }
+        if ($conditions !== []) { $sql .= ' WHERE ' . implode(' AND ', $conditions); }
+        $tris = [
+            'titre_asc' => 'lower(o.titre) ASC',
+            'titre_desc' => 'lower(o.titre) DESC',
+            'annee_desc' => 'o.annee_sortie IS NULL, o.annee_sortie DESC',
+            'annee_asc' => 'o.annee_sortie IS NULL, o.annee_sortie ASC',
+            'note_desc' => 'n.note_moyenne IS NULL, n.note_moyenne DESC',
         ];
+        $sql .= ' ORDER BY ' . ($tris[$filtres['tri'] ?? 'titre_asc'] ?? $tris['titre_asc']) . ', o.id_oeuvre';
+        $requete = self::$pdo->prepare($sql);
+        $requete->execute($parametres);
+        return array_map(static fn(array $ligne): Oeuvre => $ligne['type_oeuvre'] === 'film'
+            ? Film::fromLigne($ligne) : Serie::fromLigne($ligne), $requete->fetchAll());
+    }
+
+    public function findGenres(): array
+    {
+        return self::$pdo->query('SELECT id_genre, libelle FROM genre ORDER BY lower(libelle), id_genre')->fetchAll();
+    }
+
+    public function findAnnees(): array
+    {
+        return self::$pdo->query('SELECT DISTINCT annee_sortie FROM oeuvre WHERE annee_sortie IS NOT NULL ORDER BY annee_sortie DESC')->fetchAll(PDO::FETCH_COLUMN);
     }
 }
-

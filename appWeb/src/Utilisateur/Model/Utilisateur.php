@@ -30,18 +30,31 @@ class Utilisateur {
             (int) $ligne['id'],
             $ligne['pseudo'],
             $ligne['email'],
-            $ligne['mot_de_passe'] ?? null,
-            $ligne['avatar'] ?? null,
-            $ligne['bio'] ?? null,
-            $ligne['date_inscription'] ?? null,
+            $ligne['mot_de_passe'],
+            $ligne['avatar'] ?? '',
+            $ligne['bio'] ?? '',
+            is_numeric($ligne['date_inscription'])
+                ? (int) $ligne['date_inscription']
+                : (int) strtotime($ligne['date_inscription'] . ' UTC'),
             (bool) ($ligne['profil_prive'] ?? false),
             (bool) ($ligne['est_suspendu'] ?? false),
-            (int) ($ligne['id_role'] ?? 1)
+            (int) ($ligne['id_role'] ?? 2)
         );
     }
 
     public function getId(): ?int {
         return $this->id;
+    }
+
+    public function attribuerId(int $id): void {
+        if ($this->id !== null || $id < 1) {
+            throw new LogicException('Identifiant déjà attribué ou invalide.');
+        }
+        $this->id = $id;
+    }
+
+    public function getMotDePasse(): string {
+        return $this->motDePasse;
     }
 
     public function getPseudo(): string {

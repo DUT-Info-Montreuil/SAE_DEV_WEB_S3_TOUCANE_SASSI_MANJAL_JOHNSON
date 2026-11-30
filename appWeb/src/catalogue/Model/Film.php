@@ -20,6 +20,7 @@ class Film extends Oeuvre
         $film->afficheUrl = $ligne['affiche_url'] ?? null;
         $film->duree = isset($ligne['duree']) ? (int) $ligne['duree'] : null;
         $film->realisateur = $ligne['realisateur'] ?? null;
+        $film->noteMoyenne = isset($ligne['note_moyenne']) ? (float) $ligne['note_moyenne'] : null;
         return $film;
     }
 

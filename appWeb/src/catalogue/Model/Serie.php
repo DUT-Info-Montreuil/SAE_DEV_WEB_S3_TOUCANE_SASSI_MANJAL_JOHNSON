@@ -20,6 +20,7 @@ class Serie extends Oeuvre
         $serie->afficheUrl = $ligne['affiche_url'] ?? null;
         $serie->nbSaisons = isset($ligne['nb_saisons']) ? (int) $ligne['nb_saisons'] : null;
         $serie->statut = $ligne['statut'] ?? null;
+        $serie->noteMoyenne = isset($ligne['note_moyenne']) ? (float) $ligne['note_moyenne'] : null;
         return $serie;
     }
 

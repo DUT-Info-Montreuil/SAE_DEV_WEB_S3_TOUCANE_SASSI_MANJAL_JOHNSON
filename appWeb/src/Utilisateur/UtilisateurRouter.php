@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/model/UtilisateurRepository.php';
-require_once __DIR__ . '/view/UtilisateurView.php';
-require_once __DIR__ . '/controller/UtilisateurController.php';
+require_once __DIR__ . '/Model/UtilisateurRepository.php';
+require_once __DIR__ . '/View/UtilisateurView.php';
+require_once __DIR__ . '/Controller/UtilisateurController.php';
 
 class UtilisateurRouter
 {
@@ -12,6 +12,8 @@ class UtilisateurRouter
 
         if ($route === 'profil') {
             $controller->profil();
+        } elseif ($route === 'inscription') {
+            $controller->inscription();
         } else {
             http_response_code(404);
             die('Route inconnue dans utilisateur');

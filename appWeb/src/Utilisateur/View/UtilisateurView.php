@@ -4,6 +4,11 @@ require_once __DIR__ . '/../Model/Utilisateur.php';
 
 class UtilisateurView
 {
+    public function afficherInscription(array $valeurs, array $erreurs, string $csrfToken): void
+    {
+        require __DIR__ . '/InscriptionUtilisateur.php';
+    }
+
     public function afficherProfil(Utilisateur $utilisateur): void
     {
         ?>
@@ -11,6 +16,7 @@ class UtilisateurView
         <html lang="fr">
         <head>
             <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>Profil de <?= e($utilisateur->getPseudo()) ?> - MULTIPLEX</title>
             <link rel="stylesheet" href="css/style.css">
         </head>
