@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/Model/OeuvreRepository.php';
-require_once __DIR__ . '/view/CatalogueView.php';
-require_once __DIR__ . '/controller/CatalogueController.php';
+require_once __DIR__ . '/View/CatalogueView.php';
+require_once __DIR__ . '/Controller/CatalogueController.php';
 
 class CatalogueRouter
 {
