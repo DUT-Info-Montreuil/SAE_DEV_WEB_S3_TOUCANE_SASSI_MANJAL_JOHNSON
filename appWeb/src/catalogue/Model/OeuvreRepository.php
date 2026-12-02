@@ -80,4 +80,18 @@ class OeuvreRepository extends BDD
     {
         return self::$pdo->query('SELECT DISTINCT annee_sortie FROM oeuvre WHERE annee_sortie IS NOT NULL ORDER BY annee_sortie DESC')->fetchAll(PDO::FETCH_COLUMN);
     }
+
+    public function findById(int $id): ?Oeuvre
+    {
+        $requete = self::$pdo->prepare('SELECT o.*, o.id_oeuvre AS id, o.type AS type_oeuvre,
+                    o.annee_sortie AS date_sortie, o.duree_minutes AS duree, n.note_moyenne
+                FROM oeuvre o
+                LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne FROM avis GROUP BY id_oeuvre) n
+                    ON n.id_oeuvre = o.id_oeuvre
+                WHERE o.id_oeuvre = :id');
+        $requete->execute(['id' => $id]);
+        $ligne = $requete->fetch();
+        if ($ligne === false) { return null; }
+        return $ligne['type_oeuvre'] === 'film' ? Film::fromLigne($ligne) : Serie::fromLigne($ligne);
+    }
 }

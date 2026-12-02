@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/Model/OeuvreRepository.php';
 require_once __DIR__ . '/View/CatalogueView.php';
+require_once __DIR__ . '/View/OeuvreView.php';
 require_once __DIR__ . '/Controller/CatalogueController.php';
 
 class CatalogueRouter
@@ -12,7 +13,11 @@ class CatalogueRouter
 
         if ($route === 'index') {
             $controller->index();
-        } else {
+        } 
+        else if ($route === 'oeuvre') {
+                $controller->oeuvre();
+            }
+        else {
             http_response_code(404);
             die('Route inconnue dans catalogue');
         }

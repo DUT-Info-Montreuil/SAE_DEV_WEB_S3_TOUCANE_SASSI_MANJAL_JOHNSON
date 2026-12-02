@@ -30,5 +30,22 @@ class CatalogueController
         $estConnecte = isset($_SESSION['utilisateur_id']);
         $this->catalogueView->afficherCatalogue($oeuvres, $estConnecte, $filtres, $genres, $annees);
     }
+
+    public function oeuvre(): void
+    {
+        $idOeuvre = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($idOeuvre === false) {
+            http_response_code(400);
+            die('ID d\'œuvre invalide');
+        }
+        $oeuvre = $this->oeuvreRepository->findById($idOeuvre);
+        if ($oeuvre === null) {
+            http_response_code(404);
+            die('Œuvre non trouvée');
+        }
+        $estConnecte = isset($_SESSION['utilisateur_id']);
+        $oeuvreView = new OeuvreView();
+        $oeuvreView->afficherOeuvre($oeuvre, $estConnecte);
+    }
 }
 
