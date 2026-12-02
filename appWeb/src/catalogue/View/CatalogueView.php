@@ -16,14 +16,14 @@ class CatalogueView
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Catalogue - MULTIPLEX</title>
+            <title>Catalogue - IML</title>
             <link rel="stylesheet" href="css/style.css">
         </head>
         <body>
 
         <header>
             <div class="nav-gauche">
-                <a href="index.php?module=catalogue&route=index" class="logo">MULTIPLEX</a>
+                <a href="index.php?module=catalogue&route=index" class="logo">In the Mood for Log</a>
                 <a href="index.php?module=catalogue&route=index" class="btn-nav">Catalogue</a>
             </div>
             <div class="nav-droite">
