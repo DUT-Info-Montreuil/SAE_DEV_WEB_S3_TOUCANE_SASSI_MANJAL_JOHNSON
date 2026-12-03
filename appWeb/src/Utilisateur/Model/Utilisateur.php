@@ -4,7 +4,7 @@ class Utilisateur {
     private ?int $id = null; 
     private ?string $pseudo = null; //à prendre dans le save de repository
     private ?string $email = null; //à prendre dans le save de repository
-    private ?string $motDePasse = null;
+    private ?string $motDePasse = null; //il faut le hasher avant de le mettre dans la base de données
     private ?string $avatar = null; //à prendre dans le save de repository
     private ?string $bio = null; //à prendre dans le save de repository
     private ?int $dateInscription = null;
@@ -88,4 +88,19 @@ class Utilisateur {
     public function getIdRole(): int {
         return $this->idRole;
     }
+
+
+    public function definirMotDePasse(string $motDePasseEnClair): void {
+        $this->motDePasse = password_hash($motDePasseEnClair, PASSWORD_DEFAULT);
+    }
+
+    public function setMotDePasse(string $motDePasseHache): void {
+        $this->motDePasse = $motDePasseHache;
+    }
+
+    public function verifierMotDePasse(string $motDePasseSaisi): bool {
+        return password_verify($motDePasseSaisi, $this->motDePasse);
+    }
+
+    
 }

@@ -9,7 +9,7 @@ class UtilisateurView
         require __DIR__ . '/InscriptionUtilisateur.php';
     }
 
-    public function afficherProfil(Utilisateur $utilisateur): void
+    public function afficherProfil(Utilisateur $utilisateur, string $csrfToken): void
     {
         ?>
         <!doctype html>
@@ -34,12 +34,32 @@ class UtilisateurView
         </header>
 
         <main>
-            <h1>Mon Profil</h1>
-            <section class="bloc-profil">
-                <p><strong>Pseudo :</strong> <?= e($utilisateur->getPseudo()) ?></p>
-                <p><strong>Adresse e-mail :</strong> <?= e($utilisateur->getEmail()) ?></p>
-            </section>
-        </main>
+        <h1>Mon Profil</h1>
+        <section class="bloc-profil">
+            <p><strong>Pseudo :</strong> <?= e($utilisateur->getPseudo()) ?></p>
+            <p><strong>Adresse e-mail :</strong> <?= e($utilisateur->getEmail()) ?></p>
+        </section>
+
+        <h1>Modifier mon Profil</h1>
+        <section class="bloc-profil">
+            <form action="index.php?module=utilisateur&route=modifierProfil" method="post">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <label for="pseudo">Pseudo :</label>
+                <input type="text" id="pseudo" name="pseudo" value="<?= e($utilisateur->getPseudo()) ?>" required>
+                <label for="email">Adresse e-mail :</label>
+                <input type="email" id="email" name="email" value="<?= e($utilisateur->getEmail()) ?>" required>
+                <button type="submit">Modifier</button>
+            </form>
+        </section>
+
+        <h1>Supprimer mon Profil</h1>
+        <section class="bloc-profil">
+            <form action="index.php?module=utilisateur&route=supprimerProfil" method="post">
+                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                <button type="submit" onclick="return confirm('Êtes-vous sûr de vouloir supprimer votre profil ? Cette action est irréversible.')">Supprimer mon profil</button>
+            </form>
+        </section>
+    </main>
 
         </body>
         </html>

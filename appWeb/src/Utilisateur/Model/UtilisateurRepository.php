@@ -22,7 +22,8 @@ class UtilisateurRepository extends BDD
 
     public function save(Utilisateur $utilisateur): bool
     {
-        // Fournir un hachage password_hash(), pas un mot de passe brut.
+        // Vérifie que le mot de passe est haché avant de l'enregistrer
+
         if (password_get_info($utilisateur->getMotDePasse())['algoName'] === 'unknown') {
             throw new InvalidArgumentException('Un mot de passe haché est requis.');
         }

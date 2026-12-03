@@ -15,6 +15,11 @@ class UtilisateurController
 
     public function profil(): void
     {
+
+        if (session_status() === PHP_SESSION_NONE) { 
+            session_start(); 
+        }   
+
         // Un visiteur sans compte valide doit passer par l’inscription.
         if (!isset($_SESSION['utilisateur_id'])) {
             header('Location: index.php?module=utilisateur&route=inscription', true, 303);
@@ -34,7 +39,7 @@ class UtilisateurController
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
 
-        $this->utilisateurView->afficherProfil($utilisateur, $csrfToken);
+        $this->utilisateurView->afficherProfil($utilisateur, $_SESSION['csrf_token']);
     }
 
     public function inscription(): void
