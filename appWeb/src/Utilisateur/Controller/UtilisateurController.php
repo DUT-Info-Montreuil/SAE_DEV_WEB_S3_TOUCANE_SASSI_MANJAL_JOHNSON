@@ -30,7 +30,11 @@ class UtilisateurController
             return;
         }
 
-        $this->utilisateurView->afficherProfil($utilisateur);
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        $this->utilisateurView->afficherProfil($utilisateur, $csrfToken);
     }
 
     public function inscription(): void
