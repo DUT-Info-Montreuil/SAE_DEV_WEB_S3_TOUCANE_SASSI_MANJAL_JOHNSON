@@ -23,3 +23,4 @@ error_log
 *.sqlite.*.tmp
 appWeb/data/rapport-images.csv
 appWeb\scripts\generer-utilisateurs-demo.py
+appWeb/scripts/generer-utilisateurs-demo.py
