@@ -1,4 +1,4 @@
-﻿.env
+.env
 
 data/avatars/*
 !data/avatars/.gitkeep
