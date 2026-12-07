@@ -14,13 +14,9 @@ class Serie extends Work
     public static function fromLigne(array $line): self
     {
         $serie = new self((int) $line['id']);
-        $serie->title = $line['titre'];
-        $serie->synopsis = $line['synopsis'] ?? null;
-        $serie->releaseDate = isset($line['date_sortie']) ? (int) $line['date_sortie'] : null;
-        $serie->coverUrl = $line['affiche_url'] ?? null;
+        $serie->hydrateBase($line);
         $serie->nbSeasons = isset($line['nb_saisons']) ? (int) $line['nb_saisons'] : null;
-        $serie->status = $line['status'] ?? null;
-        $serie->averageRating = isset($line['note_moyenne']) ? (float) $line['note_moyenne'] : null;
+        $serie->status = $line['statut'] ?? ($line['status'] ?? null);
         return $serie;
     }
 
