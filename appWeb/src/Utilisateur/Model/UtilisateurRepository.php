@@ -7,8 +7,10 @@ class UtilisateurRepository extends BDD
     /** @return Utilisateur[] */
     public function findAll(): array
     {
-        return array_map([Utilisateur::class, 'fromLigne'],
-            self::$pdo->query('SELECT *, id_utilisateur AS id FROM utilisateur ORDER BY lower(pseudo), id_utilisateur')->fetchAll());
+        return array_map(
+            [Utilisateur::class, 'fromLigne'],
+            self::$pdo->query('SELECT *, id_utilisateur AS id FROM utilisateur ORDER BY lower(pseudo), id_utilisateur')->fetchAll()
+        );
     }
 
     public function findById(int $id): ?Utilisateur
@@ -19,6 +21,15 @@ class UtilisateurRepository extends BDD
         return $ligne === false ? null : Utilisateur::fromLigne($ligne);
     }
 
+    public function findByEmail(string $email): ?Utilisateur
+    {
+        $requete = self::$pdo->prepare('SELECT *, id_utilisateur AS id From utilisateur WHERE lower(email) = lower(:email)');
+        $requete->execute(['email' => trim($email)]);
+        $ligne = $requete->fetch();
+
+        return $ligne === false ? null : Utilisateur::fromLigne($ligne);
+    }
+
     public function save(Utilisateur $utilisateur): bool
     {
         // Fournir un hachage password_hash(), pas un mot de passe brut.
@@ -26,11 +37,15 @@ class UtilisateurRepository extends BDD
             throw new InvalidArgumentException('Un mot de passe haché est requis.');
         }
         $valeurs = [
-            'pseudo' => $utilisateur->getPseudo(), 'email' => $utilisateur->getEmail(),
-            'mot_de_passe' => $utilisateur->getMotDePasse(), 'avatar' => $utilisateur->getAvatar(),
-            'bio' => $utilisateur->getBio(), 'date_inscription' => gmdate('Y-m-d H:i:s', $utilisateur->getDateInscription()),
+            'pseudo' => $utilisateur->getPseudo(),
+            'email' => $utilisateur->getEmail(),
+            'mot_de_passe' => $utilisateur->getMotDePasse(),
+            'avatar' => $utilisateur->getAvatar(),
+            'bio' => $utilisateur->getBio(),
+            'date_inscription' => gmdate('Y-m-d H:i:s', $utilisateur->getDateInscription()),
             'profil_prive' => (int) $utilisateur->profilPrive(),
-            'est_suspendu' => (int) $utilisateur->estSuspendu(), 'id_role' => $utilisateur->getIdRole(),
+            'est_suspendu' => (int) $utilisateur->estSuspendu(),
+            'id_role' => $utilisateur->getIdRole(),
         ];
         if ($utilisateur->getId() === null) {
             $requete = self::$pdo->prepare('INSERT INTO utilisateur
@@ -39,7 +54,9 @@ class UtilisateurRepository extends BDD
                 WHERE NOT EXISTS (SELECT 1 FROM utilisateur
                     WHERE lower(trim(pseudo)) = lower(trim(:pseudo)) OR lower(trim(email)) = lower(trim(:email)))');
             $requete->execute($valeurs);
-            if ($requete->rowCount() === 0) { return false; }
+            if ($requete->rowCount() === 0) {
+                return false;
+            }
             $utilisateur->attribuerId((int) self::$pdo->lastInsertId());
             return true;
         }

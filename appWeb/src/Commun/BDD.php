@@ -8,7 +8,7 @@ class BDD {
         if (self::$pdo === null) {
             $fichier = getenv('MULTIPLEX_SQLITE_PATH') ?: __DIR__ . '/../../data/multiplex.sqlite';
             if (!is_file($fichier)) {
-                throw new RuntimeException('Initialiser SQLite : php appWeb/scripts/initialiser-sqlite.php');
+                throw new RuntimeException('Initialiser SQLite : php scripts/initialiser-sqlite.php');
             }
             self::$pdo = new PDO('sqlite:' . $fichier);
         }

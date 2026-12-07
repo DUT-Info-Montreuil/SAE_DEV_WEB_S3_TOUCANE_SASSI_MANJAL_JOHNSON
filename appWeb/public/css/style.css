@@ -7,7 +7,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Karla:wght@400;500&display=swap');
 @font-face {
     font-family: "Bodoni Moda";
-    src: url("/font/BodoniModa-Variable.ttf") format("truetype");
+    src: url("font/BodoniModa-Variable.ttf") format("truetype");
     font-weight: 400;
     font-style: normal;
 }
@@ -101,7 +101,7 @@ main {
     margin-bottom: 1rem;
 }
 
-input[type='text'] {
+.barre-recherche input[type='text'] {
     flex: 1;
     min-width: 0;
     padding: 0.6rem 0;
@@ -115,11 +115,11 @@ input[type='text'] {
     transition: border-color 0.2s;
 }
 
-input[type='text']::placeholder {
+.barre-recherche input[type='text']::placeholder {
     color: var(--texte-doux);
 }
 
-input[type='text']:focus {
+.barre-recherche input[type='text']:focus {
     outline: none;
     border-bottom-color: var(--ambre);
 }
@@ -261,6 +261,124 @@ select:focus-visible {
     margin: 0;
     font-size: 0.875rem;
     color: var(--jade);
+}
+
+/* ---------- Titres, formulaires et profil ---------- */
+
+h1 {
+    margin: 0 0 1.75rem;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 2rem;
+    color: var(--ambre);
+}
+
+[role="alert"] {
+    max-width: 480px;
+    margin-bottom: 1.5rem;
+    padding: 0.9rem 1.1rem;
+    background: rgba(107, 21, 32, 0.45);
+    border: 1px solid var(--rideau);
+    border-left: 3px solid var(--ambre);
+    color: var(--texte);
+}
+
+[role="alert"] p {
+    margin: 0;
+}
+
+[role="alert"] p + p {
+    margin-top: 0.4rem;
+}
+
+.formulaire-connexion,
+.formulaire-inscription {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 480px;
+}
+
+.formulaire-connexion label,
+.formulaire-inscription label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.9rem;
+    color: var(--texte-doux);
+    letter-spacing: 0.03em;
+}
+
+.formulaire-connexion input:not([type="hidden"]),
+.formulaire-inscription input:not([type="hidden"]),
+.formulaire-inscription textarea {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--texte);
+    background: rgba(255, 255, 255, 0.03);
+    border: var(--filet);
+    border-radius: 0;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.formulaire-inscription textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.formulaire-connexion input:not([type="hidden"]):focus,
+.formulaire-inscription input:not([type="hidden"]):focus,
+.formulaire-inscription textarea:focus {
+    outline: none;
+    border-color: var(--ambre);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.formulaire-connexion button[type="submit"],
+.formulaire-inscription button[type="submit"] {
+    justify-self: start;
+    margin-top: 0.25rem;
+}
+
+#aide-mdp {
+    margin: 0.4rem 0 0;
+    font-size: 0.82rem;
+    color: var(--texte-doux);
+}
+
+.lien-compte {
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+    color: var(--texte-doux);
+}
+
+.lien-compte a {
+    color: var(--ambre);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.bloc-profil {
+    max-width: 560px;
+    border-top: var(--filet);
+}
+
+.bloc-profil p {
+    margin: 0;
+    padding: 1rem 0;
+    border-bottom: var(--filet);
+    overflow-wrap: anywhere;
+}
+
+.bloc-profil strong {
+    display: inline-block;
+    min-width: 160px;
+    color: var(--texte-doux);
+    font-weight: 500;
+}
+
+.actions-profil {
+    margin-top: 1.5rem;
 }
 
 /* ---------- Mobile ---------- */

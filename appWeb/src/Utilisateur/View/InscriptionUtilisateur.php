@@ -4,13 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Créer un compte - MULTIPLEX</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 <header>
     <div class="nav-gauche">
         <a href="index.php?module=catalogue&route=index" class="logo">MULTIPLEX</a>
         <a href="index.php?module=catalogue&route=index" class="btn-nav">Catalogue</a>
+    </div>
+    <div class="nav-droite">
+        <a href="index.php?module=utilisateur&route=connexion" class="btn-nav">Se connecter</a>
     </div>
 </header>
 <main>
