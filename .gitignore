@@ -1,22 +1,24 @@
-<<<<<<< HEAD
-.env
+﻿.env
 
 data/avatars/*
 !data/avatars/.gitkeep
 
 .DS_Store
 Thumbs.db
+.vs/
 .idea/
 .vscode/
 
 *.log
 error_log
-=======
-﻿################################################################################
-# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
-################################################################################
 
-/.vs
-/.idea
-.env
->>>>>>> main
+# Base de données SQLite locale et fichiers temporaires / rapports associés
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite.lock
+*.sqlite.*.tmp
+appWeb/data/rapport-images.csv
