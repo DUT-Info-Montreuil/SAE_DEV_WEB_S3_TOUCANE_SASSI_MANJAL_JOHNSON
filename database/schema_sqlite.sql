@@ -91,10 +91,13 @@ CREATE TABLE saison (
 -- CONTENIR : episode (1,1) — saison (1,n)  →  FK id_saison dans episode
 CREATE TABLE episode (
     id_episode   INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_tmdb      INT,
     num_episode  INT NOT NULL CHECK (num_episode > 0),
     titre        VARCHAR(255),
     date_sortie  DATE,
     duree        INT CHECK (duree > 0),                -- en minutes
+    synopsis     TEXT,
+    image_url    VARCHAR(500),
     id_saison    INT NOT NULL REFERENCES saison(id_saison) ON DELETE CASCADE,
     UNIQUE (id_saison, num_episode)
 );
@@ -192,6 +195,7 @@ CREATE INDEX idx_oeuvre_plat_plat     ON oeuvre_plateforme(id_plateforme);
 CREATE INDEX idx_suivi_oeuvre         ON suivi(id_oeuvre);
 CREATE INDEX idx_visionnage_episode   ON visionnage(id_episode);
 CREATE INDEX idx_note_episode_episode ON note_episode(id_episode);
+CREATE UNIQUE INDEX idx_episode_tmdb ON episode(id_tmdb) WHERE id_tmdb IS NOT NULL;
 CREATE INDEX idx_avis_oeuvre          ON avis(id_oeuvre);
 CREATE INDEX idx_signalement_avis     ON signalement(id_avis);
 CREATE INDEX idx_notification_uti     ON notification(id_utilisateur, est_lue);

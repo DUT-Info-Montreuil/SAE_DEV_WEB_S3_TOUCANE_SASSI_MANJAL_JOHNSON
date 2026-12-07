@@ -10,8 +10,9 @@ class OeuvreView
      *
      * @param Oeuvre $oeuvre
      * @param bool $estConnecte
+     * @param array|null $saisons
      */
-    public function afficherOeuvre(Oeuvre $oeuvre, bool $estConnecte): void
+    public function afficherOeuvre(Oeuvre $oeuvre, bool $estConnecte, array $saisons = null): void
     {
         ?>
         <!doctype html>
@@ -46,7 +47,7 @@ class OeuvreView
 
             <main>
                 <section class="page-oeuvre">
-                    <section class="oeuvre-details">
+                    <section class="Oeuvre-details">
 
                         <div class="oeuvre-affiche">
                             <?php if ($oeuvre->getAfficheUrl() !== null): ?>
@@ -85,11 +86,18 @@ class OeuvreView
 
                             <p>
                                 <strong>Synopsis :</strong>
-                                <?= e($oeuvre->getSynopsis()) ?>
+                                <?= e($oeuvre->getSynopsis() ?: 'Aucun synopsis disponible') ?>
                             </p>
                         </div>
-
                     </section>
+                    <?php if ($saisons !== null): ?>
+                        <section class="saisons">
+                            <h2>Saisons</h2>
+                            <?php foreach ($saisons as $season): ?>
+                                <p>Saison <?= e($season->getNumero()) ?> - Nombre d'épisodes : <?= e($season->getNbEpisodes()) ?> </p>
+                            <?php endforeach; ?>
+                        </section>
+                    <?php endif; ?>
                 </section>
             </main>
         </body>

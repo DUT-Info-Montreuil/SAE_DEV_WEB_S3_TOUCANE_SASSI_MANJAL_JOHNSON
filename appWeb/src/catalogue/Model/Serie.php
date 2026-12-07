@@ -27,5 +27,9 @@ class Serie extends Oeuvre
     public function getType(): string { return 'Série'; }
     public function getNbSaisons(): ?int { return $this->nbSaisons; }
     public function getStatut(): ?string { return $this->statut; }
+
+    public function isFilm() : bool {
+        return False;
+    }
 }
 

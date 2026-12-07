@@ -27,5 +27,9 @@ class Film extends Oeuvre
     public function getType(): string { return 'Film'; }
     public function getDuree(): ?int { return $this->duree; }
     public function getRealisateur(): ?string { return $this->realisateur; }
+
+    public function isFilm() : bool {
+        return True;
+    }
 }
 

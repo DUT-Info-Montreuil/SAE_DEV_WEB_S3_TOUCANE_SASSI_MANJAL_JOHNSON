@@ -45,7 +45,12 @@ class CatalogueController
         }
         $estConnecte = isset($_SESSION['utilisateur_id']);
         $oeuvreView = new OeuvreView();
-        $oeuvreView->afficherOeuvre($oeuvre, $estConnecte);
+        if (!$oeuvre->isFilm()) {
+            $saisons = $this->oeuvreRepository->findSeasonsBySerieId($idOeuvre);
+            $oeuvreView->afficherOeuvre($oeuvre, $estConnecte, $saisons);
+        } else {
+            $oeuvreView->afficherOeuvre($oeuvre, $estConnecte);
+        }
     }
 }
 

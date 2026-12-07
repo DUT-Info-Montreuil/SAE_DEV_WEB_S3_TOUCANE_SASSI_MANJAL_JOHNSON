@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../Commun/BDD.php';
 require_once __DIR__ . '/Film.php';
 require_once __DIR__ . '/Serie.php';
+require_once __DIR__ . '/Season.php';
 
 class OeuvreRepository extends BDD
 {
@@ -93,5 +94,25 @@ class OeuvreRepository extends BDD
         $ligne = $requete->fetch();
         if ($ligne === false) { return null; }
         return $ligne['type_oeuvre'] === 'film' ? Film::fromLigne($ligne) : Serie::fromLigne($ligne);
+    }
+
+    public function findSeasonsBySerieId(int $idSerie): array
+    {
+        $oeuvre = $this->findById($idSerie);
+        if ($oeuvre === null) {
+            throw new InvalidArgumentException("La série avec l'ID $idSerie n'existe pas.");
+        }
+        else if ($oeuvre->isFilm()) {
+            throw new InvalidArgumentException("L'id de cette oeuvre corespond a un film");
+        }
+        else {
+            $requete = self::$pdo->prepare('SELECT s.num_saison, s.id_saison AS id, s.nombre_episodes
+                FROM saison s
+                WHERE s.id_oeuvre = :idSerie
+                ORDER BY s.num_saison');
+            $requete->execute(['idSerie' => $idSerie]);
+            return array_map(static fn(array $ligne): Season => Season::fromLigne($ligne), $requete->fetchAll());
+        }
+        return [];
     }
 }
