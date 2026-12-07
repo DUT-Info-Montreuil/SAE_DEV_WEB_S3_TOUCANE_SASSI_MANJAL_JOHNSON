@@ -21,7 +21,7 @@ class WorkView
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title><?= e($work->getTitle()) ?> - IML</title>
-            <link rel="stylesheet" href="css/style.css">
+            <link rel="stylesheet" href="css/style.css?v=3">
         </head>
 
         <body>
@@ -33,6 +33,10 @@ class WorkView
 
                     <a href="index.php?module=library&route=index" class="btn-nav">
                         Catalogue
+                    </a>
+
+                    <a href="index.php?module=library&route=ranking" class="btn-nav">
+                        Classement
                     </a>
                 </div>
 

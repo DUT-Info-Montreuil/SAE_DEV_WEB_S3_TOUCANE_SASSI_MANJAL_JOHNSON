@@ -4,13 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Se connecter - IML</title>
-    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <header>
     <div class="nav-gauche">
-        <a href="index.php?module=catalogue&route=index" class="logo">In the Mood for Log</a>
-        <a href="index.php?module=catalogue&route=index" class="btn-nav">Catalogue</a>
+        <a href="index.php?module=library&route=index" class="logo">In the Mood for Log</a>
+        <a href="index.php?module=library&route=index" class="btn-nav">Catalogue</a>
+        <a href="index.php?module=library&route=ranking" class="btn-nav">Classement</a>
     </div>
     <div class="nav-droite">
         <a href="index.php?module=user&route=registration" class="btn-nav">Créer un compte</a>

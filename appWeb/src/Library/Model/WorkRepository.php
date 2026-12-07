@@ -21,13 +21,68 @@ class WorkRepository extends BDD
     /** @return Work[] */
     public function find(array $filters): array
     {
-        $terme = trim($filters['q'] ?? '');
         $sql = 'SELECT o.*, o.id_oeuvre AS id, o.type AS type_oeuvre,
                     o.annee_sortie AS date_sortie, o.duree_minutes AS duree, n.note_moyenne
                 FROM oeuvre o
                 LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne FROM avis GROUP BY id_oeuvre) n
                     ON n.id_oeuvre = o.id_oeuvre';
         $parameters = [];
+        $sql .= $this->buildWhereClause($filters, $parameters);
+        $tris = [
+            'titre_asc' => 'lower(o.titre) ASC',
+            'titre_desc' => 'lower(o.titre) DESC',
+            'annee_desc' => 'o.annee_sortie IS NULL, o.annee_sortie DESC',
+            'annee_asc' => 'o.annee_sortie IS NULL, o.annee_sortie ASC',
+            'note_desc' => 'n.note_moyenne IS NULL, n.note_moyenne DESC',
+        ];
+        $sql .= ' ORDER BY ' . ($tris[$filters['tri'] ?? 'titre_asc'] ?? $tris['titre_asc']) . ', o.id_oeuvre';
+        $request = self::$pdo->prepare($sql);
+        $request->execute($parameters);
+        return array_map(static fn(array $ligne): Work => $ligne['type_oeuvre'] === 'film'
+            ? Film::fromLigne($ligne) : Serie::fromLigne($ligne), $request->fetchAll());
+    }
+
+    /**
+     * Retourne les œuvres classées par popularité selon les filtres et le critère choisis.
+     *
+     * @return Work[]
+     */
+    public function findRanking(array $filters, int $limit = 50): array
+    {
+        $sql = 'SELECT o.*, o.id_oeuvre AS id, o.type AS type_oeuvre,
+                    o.annee_sortie AS date_sortie, o.duree_minutes AS duree,
+                    n.note_moyenne, COALESCE(n.nb_avis, 0) AS nb_avis,
+                    COALESCE(s.nb_suivis, 0) AS nb_suivis
+                FROM oeuvre o
+                LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne, count(*) AS nb_avis FROM avis GROUP BY id_oeuvre) n
+                    ON n.id_oeuvre = o.id_oeuvre
+                LEFT JOIN (SELECT id_oeuvre, count(*) AS nb_suivis FROM suivi GROUP BY id_oeuvre) s
+                    ON s.id_oeuvre = o.id_oeuvre';
+        $parameters = [];
+        $sql .= $this->buildWhereClause($filters, $parameters);
+
+        $criteres = [
+            'score' => '(COALESCE(s.nb_suivis, 0) + COALESCE(n.nb_avis, 0) * 2) DESC, COALESCE(n.note_moyenne, 0) DESC',
+            'suivis' => 'COALESCE(s.nb_suivis, 0) DESC, COALESCE(n.note_moyenne, 0) DESC',
+            'avis' => 'COALESCE(n.nb_avis, 0) DESC, COALESCE(n.note_moyenne, 0) DESC',
+            'note' => '(COALESCE(n.nb_avis, 0) >= 3) DESC, COALESCE(n.note_moyenne, 0) DESC, COALESCE(n.nb_avis, 0) DESC',
+        ];
+        $sql .= ' ORDER BY ' . ($criteres[$filters['tri'] ?? 'score'] ?? $criteres['score']) . ', o.id_oeuvre LIMIT :limite';
+
+        $request = self::$pdo->prepare($sql);
+        foreach ($parameters as $cle => $valeur) {
+            $request->bindValue(':' . $cle, $valeur);
+        }
+        $request->bindValue(':limite', max(1, min(100, $limit)), PDO::PARAM_INT);
+        $request->execute();
+
+        return array_map(static fn(array $ligne): Work => $ligne['type_oeuvre'] === 'film'
+            ? Film::fromLigne($ligne) : Serie::fromLigne($ligne), $request->fetchAll());
+    }
+
+    private function buildWhereClause(array $filters, array &$parameters): string
+    {
+        $terme = trim($filters['q'] ?? '');
         $conditions = [];
         if ($terme !== '') {
             self::$pdo->sqliteCreateFunction(
@@ -57,19 +112,7 @@ class WorkRepository extends BDD
             $conditions[] = 'n.note_moyenne >= CAST(:note AS REAL)';
             $parameters['note'] = $filters['note'];
         }
-        if ($conditions !== []) { $sql .= ' WHERE ' . implode(' AND ', $conditions); }
-        $tris = [
-            'titre_asc' => 'lower(o.titre) ASC',
-            'titre_desc' => 'lower(o.titre) DESC',
-            'annee_desc' => 'o.annee_sortie IS NULL, o.annee_sortie DESC',
-            'annee_asc' => 'o.annee_sortie IS NULL, o.annee_sortie ASC',
-            'note_desc' => 'n.note_moyenne IS NULL, n.note_moyenne DESC',
-        ];
-        $sql .= ' ORDER BY ' . ($tris[$filters['tri'] ?? 'titre_asc'] ?? $tris['titre_asc']) . ', o.id_oeuvre';
-        $request = self::$pdo->prepare($sql);
-        $request->execute($parameters);
-        return array_map(static fn(array $ligne): Work => $ligne['type_oeuvre'] === 'film'
-            ? Film::fromLigne($ligne) : Serie::fromLigne($ligne), $request->fetchAll());
+        return $conditions !== [] ? ' WHERE ' . implode(' AND ', $conditions) : '';
     }
 
     public function findGenres(): array

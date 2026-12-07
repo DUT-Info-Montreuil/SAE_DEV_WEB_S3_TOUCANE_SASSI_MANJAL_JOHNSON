@@ -80,9 +80,15 @@ header {
     transition: opacity 0.2s, color 0.2s;
 }
 
-.btn-nav:hover {
+.btn-nav:hover,
+.btn-nav.actif {
     opacity: 1;
     color: var(--ambre);
+}
+
+.btn-nav.actif {
+    text-decoration: underline;
+    text-underline-offset: 6px;
 }
 
 /* ---------- Contenu ---------- */
@@ -222,6 +228,7 @@ select:focus-visible {
 }
 
 .carte-affiche {
+    position: relative;
     aspect-ratio: 2 / 3;
     display: flex;
     align-items: center;
@@ -230,6 +237,20 @@ select:focus-visible {
     border: 1px solid transparent;
     overflow: hidden;
     transition: border-color 0.25s;
+}
+
+.carte-rang {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 1;
+    padding: 0.2rem 0.5rem;
+    font-family: var(--serif);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ambre);
+    background: rgba(107, 21, 32, 0.92);
+    border: 1px solid var(--ambre);
 }
 
 .carte:hover .carte-affiche {
@@ -243,7 +264,7 @@ select:focus-visible {
     object-fit: cover;
 }
 
-.carte-affiche > span {
+.carte-affiche > span:not(.carte-rang) {
     font-family: var(--serif);
     font-size: 1.2rem;
     color: var(--texte-doux);
@@ -261,6 +282,18 @@ select:focus-visible {
     margin: 0;
     font-size: 0.875rem;
     color: var(--jade);
+}
+
+.carte-stats {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+}
+
+.sous-titre {
+    margin: -1rem 0 1.75rem;
+    color: var(--texte-doux);
+    font-size: 0.95rem;
 }
 
 /* ---------- Titres, formulaires et profil ---------- */

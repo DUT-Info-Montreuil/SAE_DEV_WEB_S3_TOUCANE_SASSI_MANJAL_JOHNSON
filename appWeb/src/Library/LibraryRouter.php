@@ -13,11 +13,11 @@ class LibraryRouter
 
         if ($route === 'index') {
             $controller->index();
-        } 
-        else if ($route === 'work') {
+        } elseif ($route === 'ranking') {
+            $controller->ranking();
+        } elseif ($route === 'work') {
             $controller->work();
-        }
-        else {
+        } else {
             http_response_code(404);
             die('Route inconnue dans catalogue');
         }

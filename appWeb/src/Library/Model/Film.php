@@ -14,13 +14,9 @@ class Film extends Work
     public static function fromLigne(array $line): self
     {
         $film = new self((int) $line['id']);
-        $film->title = $line['titre'];
-        $film->synopsis = $line['synopsis'] ?? null;
-        $film->releaseDate = isset($line['date_sortie']) ? (int) $line['date_sortie'] : null;
-        $film->coverUrl = $line['affiche_url'] ?? null;
-        $film->duration = isset($line['duration']) ? (int) $line['duration'] : null;
+        $film->hydrateBase($line);
+        $film->duration = isset($line['duree']) ? (int) $line['duree'] : (isset($line['duration']) ? (int) $line['duration'] : null);
         $film->director = $line['realisateur'] ?? null;
-        $film->averageRating = isset($line['note_moyenne']) ? (float) $line['note_moyenne'] : null;
         return $film;
     }
 
