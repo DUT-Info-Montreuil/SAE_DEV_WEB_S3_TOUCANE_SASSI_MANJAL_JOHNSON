@@ -9,8 +9,17 @@ class UtilisateurView
         require __DIR__ . '/InscriptionUtilisateur.php';
     }
 
-    public function afficherProfil(Utilisateur $utilisateur, string $csrfToken): void
-    {
+    public function afficherProfil(
+        Utilisateur $utilisateur,
+        string $csrfToken,
+        array $valeurs = [],
+        array $erreurs = []
+    ): void {
+        $valeurs = [
+            'pseudo' => $valeurs['pseudo'] ?? $utilisateur->getPseudo(),
+            'email'  => $valeurs['email'] ?? $utilisateur->getEmail(),
+            'bio'    => $valeurs['bio'] ?? $utilisateur->getBio(),
+        ];
         ?>
         <!doctype html>
         <html lang="fr">
@@ -34,35 +43,48 @@ class UtilisateurView
         </header>
 
         <main>
-        <h1>Mon Profil</h1>
-        <section class="bloc-profil">
-            <p><strong>Pseudo :</strong> <?= e($utilisateur->getPseudo()) ?></p>
-            <p><strong>Adresse e-mail :</strong> <?= e($utilisateur->getEmail()) ?></p>
-        </section>
+            <h1>Mon Profil</h1>
+            <section class="bloc-profil">
+                <p><strong>Pseudo :</strong> <?= e($utilisateur->getPseudo()) ?></p>
+                <p><strong>Adresse e-mail :</strong> <?= e($utilisateur->getEmail()) ?></p>
+            </section>
 
-        <h1>Modifier mon Profil</h1>
-        <section class="bloc-profil">
-            <form action="index.php?module=utilisateur&route=modifierProfil" method="post">
-                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                <label for="pseudo">Pseudo :</label>
-                <input type="text" id="pseudo" name="pseudo" value="<?= e($utilisateur->getPseudo()) ?>" required>
-                <label for="email">Adresse e-mail :</label>
-                <input type="email" id="email" name="email" value="<?= e($utilisateur->getEmail()) ?>" required>
-                <button type="submit">Modifier</button>
-            </form>
-        </section>
+            <section class="bloc-modification">
+                <h2>Modifier profil</h2>
+                <?php if ($erreurs !== []): ?>
+                    <div role="alert">
+                        <?php foreach ($erreurs as $erreur): ?>
+                            <p><?= e($erreur) ?></p>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
 
-        <h1>Supprimer mon Profil</h1>
-        <section class="bloc-profil">
-            <form action="index.php?module=utilisateur&route=supprimerProfil" method="post">
-                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                <button type="submit" onclick="return confirm('Êtes-vous sûr de vouloir supprimer votre profil ? Cette action est irréversible.')">Supprimer mon profil</button>
-            </form>
-        </section>
-    </main>
-
+                <form class="formulaire-modification" action="index.php?module=utilisateur&amp;route=modifierProfil" method="post">
+                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                    <div>
+                        <label for="pseudo">Nouveau - Pseudo</label>
+                        <input type="text" id="pseudo" name="pseudo" maxlength="50" autocomplete="username" value="<?= e($valeurs['pseudo']) ?>" required>
+                    </div>
+                    <div>
+                        <label for="mdp">Nouveau - Mot De Passe (facultatif)</label>
+                        <input type="password" id="mdp" name="mdp" minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="aide-mdp">
+                        <p id="aide-mdp">Au moins 8 caractères</p>
+                    </div>
+                    <div>
+                        <label for="email">Nouvelle - Adresse e-mail</label>
+                        <input type="email" id="email" name="email" maxlength="255" autocomplete="email" value="<?= e($valeurs['email']) ?>" required>
+                    </div>
+                    <div>
+                        <label for="bio">Nouvelle - Bio (facultative)</label>
+                        <textarea id="bio" name="bio" rows="4" maxlength="10000"><?= e($valeurs['bio']) ?></textarea>
+                    </div>
+                    <button type="submit">Mettre à jour</button>
+                </form>
+            </section>
+        </main>
         </body>
         </html>
         <?php
     }
 }
+
