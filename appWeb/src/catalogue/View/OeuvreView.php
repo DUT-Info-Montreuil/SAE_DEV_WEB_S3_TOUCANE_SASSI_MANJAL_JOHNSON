@@ -56,7 +56,7 @@ class OeuvreView
                                     alt="Affiche de <?= e($oeuvre->getTitre()) ?>"
                                 >
                             <?php else: ?>
-                                <span>Affiche</span>
+                                <span>Affiche de <?= e($oeuvre->getTitre()) ?></span>
                             <?php endif; ?>
                         </div>
 
