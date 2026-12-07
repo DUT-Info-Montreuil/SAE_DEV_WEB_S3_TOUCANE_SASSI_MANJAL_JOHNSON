@@ -17,7 +17,7 @@ class CatalogueView
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>Catalogue - IML</title>
-            <link rel="stylesheet" href="css/style.css">
+            <link rel="stylesheet" href="css/style.css?v=2">
         </head>
         <body>
 
@@ -28,9 +28,12 @@ class CatalogueView
             </div>
             <div class="nav-droite">
                 <a href="#" class="btn-nav">Notifications</a>
-                <a href="index.php?module=utilisateur&route=<?= $estConnecte ? 'profil' : 'inscription' ?>" class="btn-nav">
-                    <?= $estConnecte ? 'Profil' : 'Créer un compte' ?>
-                </a>
+                <?php if ($estConnecte): ?>
+                    <a href="index.php?module=utilisateur&route=profil" class="btn-nav">Profil</a>
+                <?php else: ?>
+                    <a href="index.php?module=utilisateur&route=connexion" class="btn-nav">Se connecter</a>
+                    <a href="index.php?module=utilisateur&route=inscription" class="btn-nav">Créer un compte</a>
+                <?php endif; ?>
             </div>
         </header>
 

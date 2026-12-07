@@ -17,7 +17,7 @@ Les identifiants CSV des œuvres sont conservés dans `id_tmdb` ; leurs clés in
 Depuis la racine du projet, avec PHP et PDO SQLite :
 
 ```powershell
-php appWeb/scripts/initialiser-sqlite.php
+php scripts/initialiser-sqlite.php
 ```
 
 Cette commande crée `appWeb/data/multiplex.sqlite` avec le catalogue complet et ne modifie pas une base existante. `--empty` crée uniquement le schéma et les rôles.
@@ -25,7 +25,7 @@ Cette commande crée `appWeb/data/multiplex.sqlite` avec le catalogue complet et
 Pour réimporter les fichiers `films.csv`, `series.csv` et `saisons.csv` d’un dossier :
 
 ```powershell
-php appWeb/scripts/importer-catalogue-sqlite.php C:/chemin/vers/csv
+php scripts/importer-catalogue-sqlite.php C:/chemin/vers/csv
 ```
 
 L’import est transactionnel et relançable, sans doublons. Il met à jour le catalogue sans supprimer les œuvres ni les données des utilisateurs. Il nécessite le nouveau schéma SQLite. L’option `--export-demo` régénère aussi `database/demo_sqlite.sql` à partir du catalogue de la base, pour une installation sur base vide.

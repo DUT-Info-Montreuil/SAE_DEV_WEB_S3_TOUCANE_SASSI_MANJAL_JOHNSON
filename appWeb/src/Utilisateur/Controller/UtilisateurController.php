@@ -15,9 +15,13 @@ class UtilisateurController
 
     public function profil(): void
     {
-        // Un visiteur sans compte valide doit passer par l’inscription.
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        // Un visiteur sans compte valide doit se connecter.
         if (!isset($_SESSION['utilisateur_id'])) {
-            header('Location: index.php?module=utilisateur&route=inscription', true, 303);
+            header('Location: index.php?module=utilisateur&route=connexion', true, 303);
             return;
         }
 
@@ -26,16 +30,22 @@ class UtilisateurController
         if ($utilisateur === null) {
             unset($_SESSION['utilisateur_id'], $_SESSION['csrf_token']);
             session_regenerate_id(true);
-            header('Location: index.php?module=utilisateur&route=inscription', true, 303);
+            header('Location: index.php?module=utilisateur&route=connexion', true, 303);
             return;
         }
 
-        $this->utilisateurView->afficherProfil($utilisateur);
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        $this->utilisateurView->afficherProfil($utilisateur, $_SESSION['csrf_token']);
     }
 
     public function inscription(): void
     {
-        if (session_status() === PHP_SESSION_NONE) { session_start(); }
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         if (isset($_SESSION['utilisateur_id'])) {
             header('Location: index.php?module=utilisateur&route=profil', true, 303);
             return;
@@ -69,9 +79,16 @@ class UtilisateurController
                 }
                 if ($erreurs === []) {
                     $utilisateur = new Utilisateur(
-                        null, $valeurs['pseudo'], strtolower($valeurs['email']),
-                        password_hash($motDePasse, PASSWORD_DEFAULT), '', $valeurs['bio'],
-                        time(), false, false, 2
+                        null,
+                        $valeurs['pseudo'],
+                        strtolower($valeurs['email']),
+                        password_hash($motDePasse, PASSWORD_DEFAULT),
+                        '',
+                        $valeurs['bio'],
+                        time(),
+                        false,
+                        false,
+                        2
                     );
                     try {
                         if (!$this->utilisateurRepository->save($utilisateur)) {
@@ -89,10 +106,107 @@ class UtilisateurController
                         $erreurs[] = 'Impossible de créer le compte pour le moment. Merci de réessayer.';
                     }
                 }
-                if ($erreurs !== [] && http_response_code() !== 500) { http_response_code(422); }
+                if ($erreurs !== [] && http_response_code() !== 500) {
+                    http_response_code(422);
+                }
             }
         }
         $this->utilisateurView->afficherInscription($valeurs, $erreurs, $_SESSION['csrf_token']);
     }
-}
 
+    public function connexion(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        if (isset($_SESSION['utilisateur_id'])) {
+            header('Location: index.php?module=utilisateur&route=profil', true, 303);
+            return;
+        }
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        $valeurs = ['email' => ''];
+        $erreurs = [];
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $valeurs['email'] = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
+            $jeton = $_POST['csrf_token'] ?? null;
+
+            if (!is_string($jeton) || !hash_equals($_SESSION['csrf_token'], $jeton)) {
+                http_response_code(403);
+                $erreurs[] = 'Le formulaire a expiré. Merci de réessayer.';
+            } else {
+                $motDePasse = is_string($_POST['mdp'] ?? null) ? $_POST['mdp'] : '';
+
+                if ($valeurs['email'] === '' || $motDePasse === '') {
+                    http_response_code(422);
+                    $erreurs[] = 'Veuillez saisir votre adresse e-mail et votre mot de passe.';
+                } else {
+                    try {
+                        $utilisateur = $this->utilisateurRepository->findByEmail($valeurs['email']);
+
+                        if ($utilisateur === null || !password_verify($motDePasse, $utilisateur->getMotDePasse())) {
+                            http_response_code(401);
+                            $erreurs[] = 'Identifiants incorrects.';
+                        } elseif ($utilisateur->estSuspendu()) {
+                            http_response_code(403);
+                            $erreurs[] = 'Ce compte est suspendu.';
+                        } else {
+                            session_regenerate_id(true);
+                            $_SESSION['utilisateur_id'] = $utilisateur->getId();
+                            unset($_SESSION['csrf_token']);
+                            header('Location: index.php?module=utilisateur&route=profil', true, 303);
+                            return;
+                        }
+                    } catch (PDOException $erreur) {
+                        error_log($erreur->getMessage());
+                        http_response_code(500);
+                        $erreurs[] = 'Impossible de vous connecter pour le moment. Merci de réessayer.';
+                    }
+                }
+            }
+        }
+
+        $this->utilisateurView->afficherConnexion($valeurs, $erreurs, $_SESSION['csrf_token']);
+    }
+
+    public function deconnexion(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            http_response_code(405);
+            header('Allow: POST');
+            exit('Méthode non autorisée.');
+        }
+
+        $jeton = $_POST['csrf_token'] ?? null;
+        if (!is_string($jeton) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $jeton)) {
+            http_response_code(403);
+            exit('Jeton CSRF invalide.');
+        }
+
+        $_SESSION = [];
+
+        if (ini_get('session.use_cookies')) {
+            $parametres = session_get_cookie_params();
+            setcookie(session_name(), '', [
+                'expires' => time() - 3600,
+                'path' => $parametres['path'] ?: '/',
+                'domain' => $parametres['domain'] ?? '',
+                'secure' => (bool) ($parametres['secure'] ?? false),
+                'httponly' => (bool) ($parametres['httponly'] ?? true),
+                'samesite' => $parametres['samesite'] ?: 'Lax',
+            ]);
+        }
+
+        session_destroy();
+
+        header('Location: index.php?module=catalogue&route=index', true, 303);
+    }
+
+}

@@ -4,10 +4,10 @@ if (PHP_SAPI !== 'cli') {
     exit('Script réservé à la ligne de commande.');
 }
 if (array_diff(array_slice($argv, 1), ['--empty']) !== []) {
-    fwrite(STDERR, "Usage : php appWeb/scripts/initialiser-sqlite.php [--empty]\n");
+    fwrite(STDERR, "Usage : php scripts/initialiser-sqlite.php [--empty]\n");
     exit(1);
 }
-$fichier = getenv('MULTIPLEX_SQLITE_PATH') ?: __DIR__ . '/../data/multiplex.sqlite';
+$fichier = getenv('MULTIPLEX_SQLITE_PATH') ?: __DIR__ . '/../appWeb/data/multiplex.sqlite';
 $temporaire = null;
 $verrou = null;
 try {
@@ -26,10 +26,10 @@ try {
     }
     $temporaire = $fichier . '.' . bin2hex(random_bytes(6)) . '.tmp';
     $pdo = new PDO('sqlite:' . $temporaire, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-    $pdo->exec(file_get_contents(__DIR__ . '/../../database/schema_sqlite.sql'));
+    $pdo->exec(file_get_contents(__DIR__ . '/../database/schema_sqlite.sql'));
     if (!in_array('--empty', $argv, true)) {
         $pdo->beginTransaction();
-        $pdo->exec(file_get_contents(__DIR__ . '/../../database/demo_sqlite.sql'));
+        $pdo->exec(file_get_contents(__DIR__ . '/../database/demo_sqlite.sql'));
         $pdo->commit();
     }
     $pdo = null;
