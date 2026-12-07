@@ -1,16 +1,16 @@
 <?php
-require_once __DIR__ . '/../Model/UtilisateurRepository.php';
-require_once __DIR__ . '/../View/UtilisateurView.php';
+require_once __DIR__ . '/../Model/UserRepository.php';
+require_once __DIR__ . '/../View/UserView.php';
 
-class UtilisateurController
+class UserController
 {
-    private UtilisateurRepository $utilisateurRepository;
-    private UtilisateurView $utilisateurView;
+    private UserRepository $userRepository;
+    private UserView $userView;
 
-    public function __construct(UtilisateurRepository $utilisateurRepository, UtilisateurView $utilisateurView)
+    public function __construct(UserRepository $userRepository, UserView $userView)
     {
-        $this->utilisateurRepository = $utilisateurRepository;
-        $this->utilisateurView = $utilisateurView;
+        $this->userRepository = $userRepository;
+        $this->userView = $userView;
     }
 
     public function profile(): void
@@ -21,16 +21,16 @@ class UtilisateurController
 
         // Un visiteur sans compte valide doit se connecter.
         if (!isset($_SESSION['utilisateur_id'])) {
-            header('Location: index.php?module=utilisateur&route=signIn', true, 303);
+            header('Location: index.php?module=user&route=signIn', true, 303);
             return;
         }
 
-        $utilisateur = $this->utilisateurRepository->findById((int) $_SESSION['utilisateur_id']);
+        $user = $this->userRepository->findById((int) $_SESSION['utilisateur_id']);
 
-        if ($utilisateur === null) {
+        if ($user === null) {
             unset($_SESSION['utilisateur_id'], $_SESSION['csrf_token']);
             session_regenerate_id(true);
-            header('Location: index.php?module=utilisateur&route=signIn', true, 303);
+            header('Location: index.php?module=user&route=signIn', true, 303);
             return;
         }
 
@@ -38,7 +38,7 @@ class UtilisateurController
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
 
-        $this->utilisateurView->displayProfile($utilisateur, $_SESSION['csrf_token']);
+        $this->userView->displayProfile($user, $_SESSION['csrf_token']);
     }
 
     public function registration(): void
@@ -47,7 +47,7 @@ class UtilisateurController
             session_start();
         }
         if (isset($_SESSION['utilisateur_id'])) {
-            header('Location: index.php?module=utilisateur&route=profile', true, 303);
+            header('Location: index.php?module=user&route=profile', true, 303);
             return;
         }
         if (!isset($_SESSION['csrf_token'])) {
@@ -78,7 +78,7 @@ class UtilisateurController
                     $erreurs[] = 'La bio ne doit pas dépasser 10 000 caractères.';
                 }
                 if ($erreurs === []) {
-                    $utilisateur = new Utilisateur(
+                    $user = new user(
                         null,
                         $valeurs['pseudo'],
                         strtolower($valeurs['email']),
@@ -91,13 +91,13 @@ class UtilisateurController
                         2
                     );
                     try {
-                        if (!$this->utilisateurRepository->save($utilisateur)) {
+                        if (!$this->userRepository->save($user)) {
                             $erreurs[] = 'Ce pseudo ou cette adresse e-mail est déjà utilisé.';
                         } else {
                             session_regenerate_id(true);
-                            $_SESSION['utilisateur_id'] = $utilisateur->getId();
+                            $_SESSION['utilisateur_id'] = $user->getId();
                             unset($_SESSION['csrf_token']);
-                            header('Location: index.php?module=utilisateur&route=profile', true, 303);
+                            header('Location: index.php?module=user&route=profile', true, 303);
                             return;
                         }
                     } catch (PDOException $erreur) {
@@ -111,7 +111,7 @@ class UtilisateurController
                 }
             }
         }
-        $this->utilisateurView->displayRegistration($valeurs, $erreurs, $_SESSION['csrf_token']);
+        $this->userView->displayRegistration($valeurs, $erreurs, $_SESSION['csrf_token']);
     }
 
     public function signIn(): void
@@ -120,7 +120,7 @@ class UtilisateurController
             session_start();
         }
         if (isset($_SESSION['utilisateur_id'])) {
-            header('Location: index.php?module=utilisateur&route=profile', true, 303);
+            header('Location: index.php?module=user&route=profile', true, 303);
             return;
         }
         if (!isset($_SESSION['csrf_token'])) {
@@ -145,19 +145,19 @@ class UtilisateurController
                     $erreurs[] = 'Veuillez saisir votre adresse e-mail et votre mot de passe.';
                 } else {
                     try {
-                        $utilisateur = $this->utilisateurRepository->findByEmail($valeurs['email']);
+                        $user = $this->userRepository->findByEmail($valeurs['email']);
 
-                        if ($utilisateur === null || !password_verify($motDePasse, $utilisateur->getPassword())) {
+                        if ($user === null || !password_verify($motDePasse, $user->getPassword())) {
                             http_response_code(401);
                             $erreurs[] = 'Identifiants incorrects.';
-                        } elseif ($utilisateur->isSuspended()) {
+                        } elseif ($user->isSuspended()) {
                             http_response_code(403);
                             $erreurs[] = 'Ce compte est suspendu.';
                         } else {
                             session_regenerate_id(true);
-                            $_SESSION['utilisateur_id'] = $utilisateur->getId();
+                            $_SESSION['utilisateur_id'] = $user->getId();
                             unset($_SESSION['csrf_token']);
-                            header('Location: index.php?module=utilisateur&route=profile', true, 303);
+                            header('Location: index.php?module=user&route=profile', true, 303);
                             return;
                         }
                     } catch (PDOException $erreur) {
@@ -169,7 +169,7 @@ class UtilisateurController
             }
         }
 
-        $this->utilisateurView->displaySignIn($valeurs, $erreurs, $_SESSION['csrf_token']);
+        $this->userView->displaySignIn($valeurs, $erreurs, $_SESSION['csrf_token']);
     }
 
     public function signOut(): void
@@ -206,7 +206,7 @@ class UtilisateurController
 
         session_destroy();
 
-        header('Location: index.php?module=catalogue&route=index', true, 303);
+        header('Location: index.php?module=library&route=index', true, 303);
     }
 
 }

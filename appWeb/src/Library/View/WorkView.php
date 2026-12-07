@@ -1,18 +1,18 @@
 
 <?php
 require_once __DIR__ . '/../../Commun/Xss.php';
-require_once __DIR__ . '/../Model/Oeuvre.php';
+require_once __DIR__ . '/../Model/Work.php';
 
-class OeuvreView
+class WorkView
 {
     /**
      * Affiche les informations d'une œuvre.
      *
-     * @param Oeuvre $oeuvre
+     * @param Work $work
      * @param bool $estConnecte
      * @param array|null $saisons
      */
-    public function displayOeuvre(Oeuvre $oeuvre, bool $estConnecte, ?array $saisons = null): void
+    public function displayWork(Work $work, bool $estConnecte, ?array $saisons = null): void
     {
         ?>
         <!doctype html>
@@ -20,7 +20,7 @@ class OeuvreView
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title><?= e($oeuvre->getTitle()) ?> - IML</title>
+            <title><?= e($work->getTitle()) ?> - IML</title>
             <link rel="stylesheet" href="css/style.css">
         </head>
 
@@ -39,7 +39,7 @@ class OeuvreView
                 <div class="nav-droite">
                     <a href="#" class="btn-nav">Notifications</a>
 
-                    <a href="index.php?module=utilisateur&route=<?= $estConnecte ? 'profile' : 'registration' ?>" class="btn-nav">
+                    <a href="index.php?module=user&route=<?= $estConnecte ? 'profile' : 'registration' ?>" class="btn-nav">
                         <?= $estConnecte ? 'Profile' : 'Créer un compte' ?>
                     </a>
                 </div>
@@ -50,43 +50,43 @@ class OeuvreView
                     <section class="Oeuvre-details">
 
                         <div class="oeuvre-affiche">
-                            <?php if ($oeuvre->getCoverUrl() !== null): ?>
+                            <?php if ($work->getCoverUrl() !== null): ?>
                                 <img
-                                    src="<?= e($oeuvre->getCoverUrl()) ?>"
-                                    alt="Affiche de <?= e($oeuvre->getTitle()) ?>"
+                                    src="<?= e($work->getCoverUrl()) ?>"
+                                    alt="Affiche de <?= e($work->getTitle()) ?>"
                                 >
                             <?php else: ?>
-                                <span>Affiche de <?= e($oeuvre->getTitle()) ?></span>
+                                <span>Affiche de <?= e($work->getTitle()) ?></span>
                             <?php endif; ?>
                         </div>
 
                         <div class="oeuvre-info">
-                            <h1><?= e($oeuvre->getTitle()) ?></h1>
+                            <h1><?= e($work->getTitle()) ?></h1>
 
                             <p>
                                 <strong>Date de sortie :</strong>
-                                <?= $oeuvre->getReleaseDate() !== null
-                                    ? e((string) $oeuvre->getReleaseDate())
+                                <?= $work->getReleaseDate() !== null
+                                    ? e((string) $work->getReleaseDate())
                                     : 'Inconnue'
                                 ?>
                             </p>
 
                             <p>
                                 <strong>Type :</strong>
-                                <?= e($oeuvre->getType()) ?>
+                                <?= e($work->getType()) ?>
                             </p>
 
                             <p>
                                 <strong>Note moyenne :</strong>
-                                <?= $oeuvre->getAverageRating() === null
+                                <?= $work->getAverageRating() === null
                                     ? 'Pas encore noté'
-                                    : '★ ' . e(number_format($oeuvre->getAverageRating(), 1, ',', '')) . '/5'
+                                    : '★ ' . e(number_format($work->getAverageRating(), 1, ',', '')) . '/5'
                                 ?>
                             </p>
 
                             <p>
                                 <strong>Synopsis :</strong>
-                                <?= e($oeuvre->getSynopsis() ?: 'Aucun synopsis disponible') ?>
+                                <?= e($work->getSynopsis() ?: 'Aucun synopsis disponible') ?>
                             </p>
                         </div>
                     </section>

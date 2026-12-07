@@ -1,6 +1,6 @@
 <?php
 
-abstract class Oeuvre
+abstract class Work
 {
     protected ?int $id;
     protected string $title;

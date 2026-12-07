@@ -13,7 +13,7 @@
         <a href="index.php?module=catalogue&route=index" class="btn-nav">Catalogue</a>
     </div>
     <div class="nav-droite">
-        <a href="index.php?module=utilisateur&route=signIn" class="btn-nav">Se connecter</a>
+        <a href="index.php?module=user&route=signIn" class="btn-nav">Se connecter</a>
     </div>
 </header>
 <main>
@@ -25,7 +25,7 @@
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
-    <form class="formulaire-inscription" action="index.php?module=utilisateur&amp;route=registration" method="post">
+    <form class="formulaire-inscription" action="index.php?module=user&amp;route=registration" method="post">
         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
         <div>
             <label for="pseudo">Pseudo</label>

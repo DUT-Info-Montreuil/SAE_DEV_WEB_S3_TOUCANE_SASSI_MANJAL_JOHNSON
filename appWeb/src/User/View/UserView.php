@@ -1,20 +1,20 @@
 <?php
 require_once __DIR__ . '/../../Commun/Xss.php';
-require_once __DIR__ . '/../Model/Utilisateur.php';
+require_once __DIR__ . '/../Model/User.php';
 
-class UtilisateurView
+class UserView
 {
     public function displayRegistration(array $valeurs, array $errors, string $csrfToken): void
     {
-        require __DIR__ . '/RegistrationUtilisateur.php';
+        require __DIR__ . '/RegistrationUser.php';
     }
 
     public function displaySignIn(array $valeurs, array $errors, string $csrfToken): void
     {
-        require __DIR__ . '/SignInUtilisateur.php';
+        require __DIR__ . '/SignInUser.php';
     }
 
-    public function displayProfile(Utilisateur $utilisateur, string $csrfToken): void
+    public function displayProfile(User $user, string $csrfToken): void
     {
         ?>
         <!doctype html>
@@ -23,7 +23,7 @@ class UtilisateurView
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Profil de <?= e($utilisateur->getPseudo()) ?> - MULTIPLEX</title>
+            <title>Profil de <?= e($user->getPseudo()) ?> - MULTIPLEX</title>
             <link rel="stylesheet" href="css/style.css?v=2">
         </head>
 
@@ -36,17 +36,17 @@ class UtilisateurView
                 </div>
                 <div class="nav-droite">
                     <a href="#" class="btn-nav">Notifications</a>
-                    <a href="index.php?module=utilisateur&route=profile" class="btn-nav">Profil</a>
+                    <a href="index.php?module=user&route=profile" class="btn-nav">Profil</a>
                 </div>
             </header>
 
             <main>
                 <h1>Mon Profil</h1>
                 <section class="bloc-profil">
-                    <p><strong>Pseudo :</strong> <?= e($utilisateur->getPseudo()) ?></p>
-                    <p><strong>Adresse e-mail :</strong> <?= e($utilisateur->getEmail()) ?></p>
+                    <p><strong>Pseudo :</strong> <?= e($user->getPseudo()) ?></p>
+                    <p><strong>Adresse e-mail :</strong> <?= e($user->getEmail()) ?></p>
                 </section>
-                <form class="actions-profil" action="index.php?module=utilisateur&amp;route=deconnexion" method="post">
+                <form class="actions-profil" action="index.php?module=user&amp;route=deconnexion" method="post">
                     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                     <button type="submit" class="btn-action">Se déconnecter</button>
                 </form>

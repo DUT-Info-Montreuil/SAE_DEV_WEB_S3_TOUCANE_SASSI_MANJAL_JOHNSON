@@ -1,53 +1,53 @@
 <?php
 require_once __DIR__ . '/../../Commun/BDD.php';
-require_once __DIR__ . '/Utilisateur.php';
+require_once __DIR__ . '/User.php';
 
-class UtilisateurRepository extends BDD
+class UserRepository extends BDD
 {
-    /** @return Utilisateur[] */
+    /** @return User[] */
     public function findAll(): array
     {
         return array_map(
-            [Utilisateur::class, 'fromLigne'],
+            [User::class, 'fromLigne'],
             self::$pdo->query('SELECT *, id_utilisateur AS id FROM utilisateur ORDER BY lower(pseudo), id_utilisateur')->fetchAll()
         );
     }
 
-    public function findById(int $id): ?Utilisateur
+    public function findById(int $id): ?User
     {
         $request = self::$pdo->prepare('SELECT *, id_utilisateur AS id FROM utilisateur WHERE id_utilisateur = :id');
         $request->execute(['id' => $id]);
         $line = $request->fetch();
-        return $line === false ? null : Utilisateur::fromLigne($line);
+        return $line === false ? null : User::fromLigne($line);
     }
 
-    public function findByEmail(string $email): ?Utilisateur
+    public function findByEmail(string $email): ?User
     {
         $request = self::$pdo->prepare('SELECT *, id_utilisateur AS id From utilisateur WHERE lower(email) = lower(:email)');
         $request->execute(['email' => trim($email)]);
         $line = $request->fetch();
 
-        return $line === false ? null : Utilisateur::fromLigne($line);
+        return $line === false ? null : User::fromLigne($line);
     }
 
-    public function save(Utilisateur $utilisateur): bool
+    public function save(User $user): bool
     {
         // Fournir un hachage password_hash(), pas un mot de passe brut.
-        if (password_get_info($utilisateur->getPassword())['algoName'] === 'unknown') {
+        if (password_get_info($user->getPassword())['algoName'] === 'unknown') {
             throw new InvalidArgumentException('Un mot de passe haché est requis.');
         }
         $valeurs = [
-            'pseudo' => $utilisateur->getPseudo(),
-            'email' => $utilisateur->getEmail(),
-            'mot_de_passe' => $utilisateur->getPassword(),
-            'avatar' => $utilisateur->getAvatar(),
-            'bio' => $utilisateur->getBio(),
-            'date_inscription' => gmdate('Y-m-d H:i:s', $utilisateur->getSignInDate()),
-            'profil_prive' => (int) $utilisateur->profilPrivate(),
-            'est_suspendu' => (int) $utilisateur->isSuspended(),
-            'id_role' => $utilisateur->getIdRole(),
+            'pseudo' => $user->getPseudo(),
+            'email' => $user->getEmail(),
+            'mot_de_passe' => $user->getPassword(),
+            'avatar' => $user->getAvatar(),
+            'bio' => $user->getBio(),
+            'date_inscription' => gmdate('Y-m-d H:i:s', $user->getSignInDate()),
+            'profil_prive' => (int) $user->profilPrivate(),
+            'est_suspendu' => (int) $user->isSuspended(),
+            'id_role' => $user->getIdRole(),
         ];
-        if ($utilisateur->getId() === null) {
+        if ($user->getId() === null) {
             $requete = self::$pdo->prepare('INSERT INTO utilisateur
                 (pseudo, email, mot_de_passe, avatar, bio, date_inscription, profil_prive, est_suspendu, id_role)
                 SELECT :pseudo, :email, :mot_de_passe, :avatar, :bio, :date_inscription, :profil_prive, :est_suspendu, :id_role
@@ -57,13 +57,13 @@ class UtilisateurRepository extends BDD
             if ($requete->rowCount() === 0) {
                 return false;
             }
-            $utilisateur->attributeId((int) self::$pdo->lastInsertId());
+            $user->attributeId((int) self::$pdo->lastInsertId());
             return true;
         }
         $request = self::$pdo->prepare('UPDATE utilisateur SET pseudo = :pseudo, email = :email,
             mot_de_passe = :mot_de_passe, avatar = :avatar, bio = :bio, date_inscription = :date_inscription,
             profil_prive = :profil_prive, est_suspendu = :est_suspendu, id_role = :id_role WHERE id_utilisateur = :id');
-        $request->execute($valeurs + ['id' => $utilisateur->getId()]);
+        $request->execute($valeurs + ['id' => $user->getId()]);
         return $request->rowCount() > 0;
     }
 

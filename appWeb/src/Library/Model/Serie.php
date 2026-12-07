@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/Oeuvre.php';
+require_once __DIR__ . '/Work.php';
 
-class Serie extends Oeuvre
+class Serie extends Work
 {
     private ?int $nbSeasons;
     private ?string $status;

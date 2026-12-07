@@ -4,21 +4,21 @@ require_once __DIR__ . '/Film.php';
 require_once __DIR__ . '/Serie.php';
 require_once __DIR__ . '/Season.php';
 
-class OeuvreRepository extends BDD
+class WorkRepository extends BDD
 {
-    /** @return Oeuvre[] */
+    /** @return Work[] */
     public function findAll(): array
     {
         return $this->findByTitle('');
     }
 
-    /** @return Oeuvre[] */
+    /** @return Work[] */
     public function findByTitle(string $recherche): array
     {
         return $this->find(['q' => $recherche]);
     }
 
-    /** @return Oeuvre[] */
+    /** @return Work[] */
     public function find(array $filters): array
     {
         $terme = trim($filters['q'] ?? '');
@@ -68,7 +68,7 @@ class OeuvreRepository extends BDD
         $sql .= ' ORDER BY ' . ($tris[$filters['tri'] ?? 'titre_asc'] ?? $tris['titre_asc']) . ', o.id_oeuvre';
         $request = self::$pdo->prepare($sql);
         $request->execute($parameters);
-        return array_map(static fn(array $ligne): Oeuvre => $ligne['type_oeuvre'] === 'film'
+        return array_map(static fn(array $ligne): Work => $ligne['type_oeuvre'] === 'film'
             ? Film::fromLigne($ligne) : Serie::fromLigne($ligne), $request->fetchAll());
     }
 
@@ -82,7 +82,7 @@ class OeuvreRepository extends BDD
         return self::$pdo->query('SELECT DISTINCT annee_sortie FROM oeuvre WHERE annee_sortie IS NOT NULL ORDER BY annee_sortie DESC')->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    public function findById(int $id): ?Oeuvre
+    public function findById(int $id): ?Work
     {
         $requete = self::$pdo->prepare('SELECT o.*, o.id_oeuvre AS id, o.type AS type_oeuvre,
                     o.annee_sortie AS date_sortie, o.duree_minutes AS duree, n.note_moyenne

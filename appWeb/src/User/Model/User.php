@@ -1,6 +1,6 @@
 <?php
 
-class Utilisateur {
+class User {
     private ?int $id = null; 
     private ?string $pseudo = null; //à prendre dans le save de repository
     private ?string $email = null; //à prendre dans le save de repository

@@ -1,14 +1,14 @@
 <?php
-require_once __DIR__ . '/Model/UtilisateurRepository.php';
-require_once __DIR__ . '/View/UtilisateurView.php';
-require_once __DIR__ . '/Controller/UtilisateurController.php';
+require_once __DIR__ . '/Model/UserRepository.php';
+require_once __DIR__ . '/View/UserView.php';
+require_once __DIR__ . '/Controller/UserController.php';
 
-class UtilisateurRouter
+class UserRouter
 {
     public function router(): void
     {
         $route = $_GET['route'] ?? 'profile';
-        $controller = new UtilisateurController(new UtilisateurRepository(), new UtilisateurView());
+        $controller = new UserController(new UserRepository(), new UserView());
         if ($route === 'profile') {
             $controller->profile();
         } elseif ($route === 'registration') {

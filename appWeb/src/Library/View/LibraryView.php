@@ -1,13 +1,13 @@
 <?php
 require_once __DIR__ . '/../../Commun/Xss.php';
-require_once __DIR__ . '/../Model/Oeuvre.php';
+require_once __DIR__ . '/../Model/Work.php';
 
 class LibraryView
 {
     /**
-     * @param Oeuvre[] $oeuvres
+     * @param Work[] $works
      */
-    public function displayLibrary(array $oeuvres, bool $isConnected, array $filters = [], array $genres = [], array $years = []): void
+    public function displayLibrary(array $works, bool $isConnected, array $filters = [], array $genres = [], array $years = []): void
     {
         
         $filters += ['q' => '', 'genre' => '', 'type' => '', 'note' => '', 'annee' => '', 'tri' => 'titre_asc'];
@@ -30,10 +30,10 @@ class LibraryView
             <div class="nav-droite">
                 <a href="#" class="btn-nav">Notifications</a>
                 <?php if ($isConnected): ?>
-                    <a href="index.php?module=utilisateur&route=profile" class="btn-nav">Profil</a>
+                    <a href="index.php?module=user&route=profile" class="btn-nav">Profil</a>
                 <?php else: ?>
-                    <a href="index.php?module=utilisateur&route=signIn" class="btn-nav">Se connecter</a>
-                    <a href="index.php?module=utilisateur&route=registration" class="btn-nav">Créer un compte</a>
+                    <a href="index.php?module=user&route=signIn" class="btn-nav">Se connecter</a>
+                    <a href="index.php?module=user&route=registration" class="btn-nav">Créer un compte</a>
                 <?php endif; ?>
             </div>
         </header>
@@ -82,27 +82,27 @@ class LibraryView
             </form>
 
             <section class="grille">
-                <?php if ($oeuvres === [] ): ?>
+                <?php if ($works === [] ): ?>
                     <p>Aucun résultat pour cette recherche.</p>
                 <?php endif; ?>
-                <?php foreach ($oeuvres as $oeuvre): ?>
-                    <a class="cliquable-carte" href="index.php?module=library&route=oeuvre&id=<?= e((string) $oeuvre->getId()) ?>">
-                        <article class="carte" method="GET" action="index.php?module=library&route=oeuvre" type="submit">
+                <?php foreach ($works as $work): ?>
+                    <a class="cliquable-carte" href="index.php?module=library&route=work&id=<?= e((string) $work->getId()) ?>">
+                        <article class="carte" method="GET" action="index.php?module=library&route=work" type="submit">
                             <div class="carte-affiche">
-                                <?php if ($oeuvre->getCoverUrl() !== null): ?>
-                                    <img src="<?= e($oeuvre->getCoverUrl()) ?>" alt="Affiche de <?= e($oeuvre->getTitle()) ?>">
+                                <?php if ($work->getCoverUrl() !== null): ?>
+                                    <img src="<?= e($work->getCoverUrl()) ?>" alt="Affiche de <?= e($work->getTitle()) ?>">
                                 <?php else: ?>
-                                    <span>Affiche de <?= e($oeuvre->getTitle()) ?></span>
+                                    <span>Affiche de <?= e($work->getTitle()) ?></span>
                                 <?php endif; ?>
                             </div>
                             <h2 class="carte-titre">
-                                <?= e($oeuvre->getTitle()) ?>
-                                <?php if ($oeuvre->getReleaseDate() !== null): ?>
-                                    <?= e((string) $oeuvre->getReleaseDate()) ?>
+                                <?= e($work->getTitle()) ?>
+                                <?php if ($work->getReleaseDate() !== null): ?>
+                                    <?= e((string) $work->getReleaseDate()) ?>
                                 <?php endif; ?>
                             </h2>
                             <p class="carte-meta">
-                                <?= $oeuvre->getAverageRating() === null ? 'Pas encore noté' : '★ ' . e(number_format($oeuvre->getAverageRating(), 1, ',', '')) . '/5' ?> · <?= e($oeuvre->getType()) ?>
+                                <?= $work->getAverageRating() === null ? 'Pas encore noté' : '★ ' . e(number_format($work->getAverageRating(), 1, ',', '')) . '/5' ?> · <?= e($work->getType()) ?>
                             </p>
                         </article>
                     </a>
