@@ -15,36 +15,36 @@ class UtilisateurRepository extends BDD
 
     public function findById(int $id): ?Utilisateur
     {
-        $requete = self::$pdo->prepare('SELECT *, id_utilisateur AS id FROM utilisateur WHERE id_utilisateur = :id');
-        $requete->execute(['id' => $id]);
-        $ligne = $requete->fetch();
-        return $ligne === false ? null : Utilisateur::fromLigne($ligne);
+        $request = self::$pdo->prepare('SELECT *, id_utilisateur AS id FROM utilisateur WHERE id_utilisateur = :id');
+        $request->execute(['id' => $id]);
+        $line = $request->fetch();
+        return $line === false ? null : Utilisateur::fromLigne($line);
     }
 
     public function findByEmail(string $email): ?Utilisateur
     {
-        $requete = self::$pdo->prepare('SELECT *, id_utilisateur AS id From utilisateur WHERE lower(email) = lower(:email)');
-        $requete->execute(['email' => trim($email)]);
-        $ligne = $requete->fetch();
+        $request = self::$pdo->prepare('SELECT *, id_utilisateur AS id From utilisateur WHERE lower(email) = lower(:email)');
+        $request->execute(['email' => trim($email)]);
+        $line = $request->fetch();
 
-        return $ligne === false ? null : Utilisateur::fromLigne($ligne);
+        return $line === false ? null : Utilisateur::fromLigne($line);
     }
 
     public function save(Utilisateur $utilisateur): bool
     {
         // Fournir un hachage password_hash(), pas un mot de passe brut.
-        if (password_get_info($utilisateur->getMotDePasse())['algoName'] === 'unknown') {
+        if (password_get_info($utilisateur->getPassword())['algoName'] === 'unknown') {
             throw new InvalidArgumentException('Un mot de passe haché est requis.');
         }
         $valeurs = [
             'pseudo' => $utilisateur->getPseudo(),
             'email' => $utilisateur->getEmail(),
-            'mot_de_passe' => $utilisateur->getMotDePasse(),
+            'mot_de_passe' => $utilisateur->getPassword(),
             'avatar' => $utilisateur->getAvatar(),
             'bio' => $utilisateur->getBio(),
-            'date_inscription' => gmdate('Y-m-d H:i:s', $utilisateur->getDateInscription()),
-            'profil_prive' => (int) $utilisateur->profilPrive(),
-            'est_suspendu' => (int) $utilisateur->estSuspendu(),
+            'date_inscription' => gmdate('Y-m-d H:i:s', $utilisateur->getSignInDate()),
+            'profil_prive' => (int) $utilisateur->profilPrivate(),
+            'est_suspendu' => (int) $utilisateur->isSuspended(),
             'id_role' => $utilisateur->getIdRole(),
         ];
         if ($utilisateur->getId() === null) {
@@ -57,20 +57,20 @@ class UtilisateurRepository extends BDD
             if ($requete->rowCount() === 0) {
                 return false;
             }
-            $utilisateur->attribuerId((int) self::$pdo->lastInsertId());
+            $utilisateur->attributeId((int) self::$pdo->lastInsertId());
             return true;
         }
-        $requete = self::$pdo->prepare('UPDATE utilisateur SET pseudo = :pseudo, email = :email,
+        $request = self::$pdo->prepare('UPDATE utilisateur SET pseudo = :pseudo, email = :email,
             mot_de_passe = :mot_de_passe, avatar = :avatar, bio = :bio, date_inscription = :date_inscription,
             profil_prive = :profil_prive, est_suspendu = :est_suspendu, id_role = :id_role WHERE id_utilisateur = :id');
-        $requete->execute($valeurs + ['id' => $utilisateur->getId()]);
-        return $requete->rowCount() > 0;
+        $request->execute($valeurs + ['id' => $utilisateur->getId()]);
+        return $request->rowCount() > 0;
     }
 
     public function delete(int $id): bool
     {
-        $requete = self::$pdo->prepare('DELETE FROM utilisateur WHERE id_utilisateur = :id');
-        $requete->execute(['id' => $id]);
-        return $requete->rowCount() > 0;
+        $request = self::$pdo->prepare('DELETE FROM utilisateur WHERE id_utilisateur = :id');
+        $request->execute(['id' => $id]);
+        return $request->rowCount() > 0;
     }
 }

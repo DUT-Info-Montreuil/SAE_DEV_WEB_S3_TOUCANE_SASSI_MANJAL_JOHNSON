@@ -4,17 +4,17 @@ require_once __DIR__ . '/../Model/Utilisateur.php';
 
 class UtilisateurView
 {
-    public function afficherInscription(array $valeurs, array $erreurs, string $csrfToken): void
+    public function displayRegistration(array $valeurs, array $errors, string $csrfToken): void
     {
-        require __DIR__ . '/InscriptionUtilisateur.php';
+        require __DIR__ . '/RegistrationUtilisateur.php';
     }
 
-    public function afficherConnexion(array $valeurs, array $erreurs, string $csrfToken): void
+    public function displaySignIn(array $valeurs, array $errors, string $csrfToken): void
     {
-        require __DIR__ . '/ConnexionUtilisateur.php';
+        require __DIR__ . '/SignInUtilisateur.php';
     }
 
-    public function afficherProfil(Utilisateur $utilisateur, string $csrfToken): void
+    public function displayProfile(Utilisateur $utilisateur, string $csrfToken): void
     {
         ?>
         <!doctype html>
@@ -31,12 +31,12 @@ class UtilisateurView
 
             <header>
                 <div class="nav-gauche">
-                    <a href="index.php?module=catalogue&route=index" class="logo">MULTIPLEX</a>
-                    <a href="index.php?module=catalogue&route=index" class="btn-nav">Catalogue</a>
+                    <a href="index.php?module=library&route=index" class="logo">MULTIPLEX</a>
+                    <a href="index.php?module=library&route=index" class="btn-nav">Catalogue</a>
                 </div>
                 <div class="nav-droite">
                     <a href="#" class="btn-nav">Notifications</a>
-                    <a href="index.php?module=utilisateur&route=profil" class="btn-nav">Profil</a>
+                    <a href="index.php?module=utilisateur&route=profile" class="btn-nav">Profil</a>
                 </div>
             </header>
 

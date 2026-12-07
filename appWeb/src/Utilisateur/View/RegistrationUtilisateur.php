@@ -13,19 +13,19 @@
         <a href="index.php?module=catalogue&route=index" class="btn-nav">Catalogue</a>
     </div>
     <div class="nav-droite">
-        <a href="index.php?module=utilisateur&route=connexion" class="btn-nav">Se connecter</a>
+        <a href="index.php?module=utilisateur&route=signIn" class="btn-nav">Se connecter</a>
     </div>
 </header>
 <main>
     <h1>Créer un compte</h1>
-    <?php if ($erreurs !== []): ?>
+    <?php if ($errors !== []): ?>
         <div role="alert">
-            <?php foreach ($erreurs as $erreur): ?>
-                <p><?= e($erreur) ?></p>
+            <?php foreach ($errors as $error): ?>
+                <p><?= e($error) ?></p>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
-    <form class="formulaire-inscription" action="index.php?module=utilisateur&amp;route=inscription" method="post">
+    <form class="formulaire-inscription" action="index.php?module=utilisateur&amp;route=registration" method="post">
         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
         <div>
             <label for="pseudo">Pseudo</label>

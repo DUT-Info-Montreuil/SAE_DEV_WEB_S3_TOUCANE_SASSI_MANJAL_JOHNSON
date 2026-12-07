@@ -13,7 +13,7 @@ class UtilisateurController
         $this->utilisateurView = $utilisateurView;
     }
 
-    public function profil(): void
+    public function profile(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
@@ -21,7 +21,7 @@ class UtilisateurController
 
         // Un visiteur sans compte valide doit se connecter.
         if (!isset($_SESSION['utilisateur_id'])) {
-            header('Location: index.php?module=utilisateur&route=connexion', true, 303);
+            header('Location: index.php?module=utilisateur&route=signIn', true, 303);
             return;
         }
 
@@ -30,7 +30,7 @@ class UtilisateurController
         if ($utilisateur === null) {
             unset($_SESSION['utilisateur_id'], $_SESSION['csrf_token']);
             session_regenerate_id(true);
-            header('Location: index.php?module=utilisateur&route=connexion', true, 303);
+            header('Location: index.php?module=utilisateur&route=signIn', true, 303);
             return;
         }
 
@@ -38,16 +38,16 @@ class UtilisateurController
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
 
-        $this->utilisateurView->afficherProfil($utilisateur, $_SESSION['csrf_token']);
+        $this->utilisateurView->displayProfile($utilisateur, $_SESSION['csrf_token']);
     }
 
-    public function inscription(): void
+    public function registration(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
         if (isset($_SESSION['utilisateur_id'])) {
-            header('Location: index.php?module=utilisateur&route=profil', true, 303);
+            header('Location: index.php?module=utilisateur&route=profile', true, 303);
             return;
         }
         if (!isset($_SESSION['csrf_token'])) {
@@ -97,7 +97,7 @@ class UtilisateurController
                             session_regenerate_id(true);
                             $_SESSION['utilisateur_id'] = $utilisateur->getId();
                             unset($_SESSION['csrf_token']);
-                            header('Location: index.php?module=utilisateur&route=profil', true, 303);
+                            header('Location: index.php?module=utilisateur&route=profile', true, 303);
                             return;
                         }
                     } catch (PDOException $erreur) {
@@ -111,16 +111,16 @@ class UtilisateurController
                 }
             }
         }
-        $this->utilisateurView->afficherInscription($valeurs, $erreurs, $_SESSION['csrf_token']);
+        $this->utilisateurView->displayRegistration($valeurs, $erreurs, $_SESSION['csrf_token']);
     }
 
-    public function connexion(): void
+    public function signIn(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
         if (isset($_SESSION['utilisateur_id'])) {
-            header('Location: index.php?module=utilisateur&route=profil', true, 303);
+            header('Location: index.php?module=utilisateur&route=profile', true, 303);
             return;
         }
         if (!isset($_SESSION['csrf_token'])) {
@@ -147,17 +147,17 @@ class UtilisateurController
                     try {
                         $utilisateur = $this->utilisateurRepository->findByEmail($valeurs['email']);
 
-                        if ($utilisateur === null || !password_verify($motDePasse, $utilisateur->getMotDePasse())) {
+                        if ($utilisateur === null || !password_verify($motDePasse, $utilisateur->getPassword())) {
                             http_response_code(401);
                             $erreurs[] = 'Identifiants incorrects.';
-                        } elseif ($utilisateur->estSuspendu()) {
+                        } elseif ($utilisateur->isSuspended()) {
                             http_response_code(403);
                             $erreurs[] = 'Ce compte est suspendu.';
                         } else {
                             session_regenerate_id(true);
                             $_SESSION['utilisateur_id'] = $utilisateur->getId();
                             unset($_SESSION['csrf_token']);
-                            header('Location: index.php?module=utilisateur&route=profil', true, 303);
+                            header('Location: index.php?module=utilisateur&route=profile', true, 303);
                             return;
                         }
                     } catch (PDOException $erreur) {
@@ -169,10 +169,10 @@ class UtilisateurController
             }
         }
 
-        $this->utilisateurView->afficherConnexion($valeurs, $erreurs, $_SESSION['csrf_token']);
+        $this->utilisateurView->displaySignIn($valeurs, $erreurs, $_SESSION['csrf_token']);
     }
 
-    public function deconnexion(): void
+    public function signOut(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();

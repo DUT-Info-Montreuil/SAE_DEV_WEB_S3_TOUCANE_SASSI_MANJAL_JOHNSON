@@ -4,41 +4,41 @@ class Utilisateur {
     private ?int $id = null; 
     private ?string $pseudo = null; //à prendre dans le save de repository
     private ?string $email = null; //à prendre dans le save de repository
-    private ?string $motDePasse = null;
+    private ?string $password = null;
     private ?string $avatar = null; //à prendre dans le save de repository
     private ?string $bio = null; //à prendre dans le save de repository
-    private ?int $dateInscription = null;
-    private bool $profilPrive = false;
-    private bool $estSuspendu = false;
+    private ?int $signInDate = null;
+    private bool $profilPrivate = false;
+    private bool $isSuspended = false;
     private int $idRole = 2;
 
-    public function __construct(?int $id, string $pseudo, string $email, string $motDePasse, string $avatar, string $bio, int $dateInscription, bool $profilPrive, bool $estSuspendu, int $idRole) {
+    public function __construct(?int $id, string $pseudo, string $email, string $password, string $avatar, string $bio, int $signInDate, bool $profilPrivate, bool $isSuspended, int $idRole) {
         $this->id = $id;
         $this->pseudo = $pseudo;
         $this->email = $email;
-        $this->motDePasse = $motDePasse;
+        $this->password = $password;
         $this->avatar = $avatar;
         $this->bio = $bio;
-        $this->dateInscription = $dateInscription;
-        $this->profilPrive = $profilPrive;
-        $this->estSuspendu = $estSuspendu;
+        $this->signInDate = $signInDate;
+        $this->profilPrivate = $profilPrivate;
+        $this->isSuspended = $isSuspended;
         $this->idRole = $idRole;
     }
 
-    public static function fromLigne(array $ligne): self {
+    public static function fromLigne(array $line): self {
         return new self(
-            (int) $ligne['id'],
-            $ligne['pseudo'],
-            $ligne['email'],
-            $ligne['mot_de_passe'],
-            $ligne['avatar'] ?? '',
-            $ligne['bio'] ?? '',
-            is_numeric($ligne['date_inscription'])
-                ? (int) $ligne['date_inscription']
-                : (int) strtotime($ligne['date_inscription'] . ' UTC'),
-            (bool) ($ligne['profil_prive'] ?? false),
-            (bool) ($ligne['est_suspendu'] ?? false),
-            (int) ($ligne['id_role'] ?? 2)
+            (int) $line['id'],
+            $line['pseudo'],
+            $line['email'],
+            $line['mot_de_passe'],
+            $line['avatar'] ?? '',
+            $line['bio'] ?? '',
+            is_numeric($line['date_inscription'])
+                ? (int) $line['date_inscription']
+                : (int) strtotime($line['date_inscription'] . ' UTC'),
+            (bool) ($line['profil_prive'] ?? false),
+            (bool) ($line['est_suspendu'] ?? false),
+            (int) ($line['id_role'] ?? 2)
         );
     }
 
@@ -46,15 +46,15 @@ class Utilisateur {
         return $this->id;
     }
 
-    public function attribuerId(int $id): void {
+    public function attributeId(int $id): void {
         if ($this->id !== null || $id < 1) {
             throw new LogicException('Identifiant déjà attribué ou invalide.');
         }
         $this->id = $id;
     }
 
-    public function getMotDePasse(): string {
-        return $this->motDePasse;
+    public function getPassword(): string {
+        return $this->password;
     }
 
     public function getPseudo(): string {
@@ -73,16 +73,16 @@ class Utilisateur {
         return $this->bio;
     }
 
-    public function getDateInscription(): int {
-        return $this->dateInscription;
+    public function getsignInDate(): int {
+        return $this->signInDate;
     }
 
-    public function profilPrive(): bool {
-        return $this->profilPrive;
+    public function profilPrivate(): bool {
+        return $this->profilPrivate;
     }
 
-    public function estSuspendu(): bool {
-        return $this->estSuspendu;
+    public function isSuspended(): bool {
+        return $this->isSuspended;
     }
 
     public function getIdRole(): int {

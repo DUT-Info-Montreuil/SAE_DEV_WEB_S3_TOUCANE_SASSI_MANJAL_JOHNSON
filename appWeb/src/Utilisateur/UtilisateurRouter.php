@@ -7,16 +7,16 @@ class UtilisateurRouter
 {
     public function router(): void
     {
-        $route = $_GET['route'] ?? 'profil';
+        $route = $_GET['route'] ?? 'profile';
         $controller = new UtilisateurController(new UtilisateurRepository(), new UtilisateurView());
-        if ($route === 'profil') {
-            $controller->profil();
-        } elseif ($route === 'inscription') {
-            $controller->inscription();
-        } elseif ($route === 'connexion') {
-            $controller->connexion();
-        } elseif ($route === 'deconnexion') {
-            $controller->deconnexion();
+        if ($route === 'profile') {
+            $controller->profile();
+        } elseif ($route === 'registration') {
+            $controller->registration();
+        } elseif ($route === 'signIn') {
+            $controller->signIn();
+        } elseif ($route === 'signOut') {
+            $controller->signOut();
         } else {
             http_response_code(404);
             die('Route inconnue dans utilisateur');

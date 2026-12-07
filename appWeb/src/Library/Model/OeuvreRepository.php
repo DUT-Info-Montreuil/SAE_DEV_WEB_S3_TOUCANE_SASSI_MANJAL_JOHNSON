@@ -9,25 +9,25 @@ class OeuvreRepository extends BDD
     /** @return Oeuvre[] */
     public function findAll(): array
     {
-        return $this->rechercherParTitre('');
+        return $this->findByTitle('');
     }
 
     /** @return Oeuvre[] */
-    public function rechercherParTitre(string $recherche): array
+    public function findByTitle(string $recherche): array
     {
-        return $this->rechercher(['q' => $recherche]);
+        return $this->find(['q' => $recherche]);
     }
 
     /** @return Oeuvre[] */
-    public function rechercher(array $filtres): array
+    public function find(array $filters): array
     {
-        $terme = trim($filtres['q'] ?? '');
+        $terme = trim($filters['q'] ?? '');
         $sql = 'SELECT o.*, o.id_oeuvre AS id, o.type AS type_oeuvre,
                     o.annee_sortie AS date_sortie, o.duree_minutes AS duree, n.note_moyenne
                 FROM oeuvre o
                 LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne FROM avis GROUP BY id_oeuvre) n
                     ON n.id_oeuvre = o.id_oeuvre';
-        $parametres = [];
+        $parameters = [];
         $conditions = [];
         if ($terme !== '') {
             self::$pdo->sqliteCreateFunction(
@@ -37,25 +37,25 @@ class OeuvreRepository extends BDD
                 PDO::SQLITE_DETERMINISTIC
             );
             $conditions[] = 'instr(multiplex_minuscules(o.titre), :recherche) > 0';
-            $parametres['recherche'] = mb_strtolower($terme, 'UTF-8');
+            $parameters['recherche'] = mb_strtolower($terme, 'UTF-8');
         }
-        if (!empty($filtres['type'])) {
+        if (!empty($filters['type'])) {
             $conditions[] = 'o.type = :type';
-            $parametres['type'] = $filtres['type'];
+            $parameters['type'] = $filters['type'];
         }
-        if (!empty($filtres['genre'])) {
+        if (!empty($filters['genre'])) {
             $conditions[] = 'EXISTS (SELECT 1 FROM oeuvre_genre og WHERE og.id_oeuvre = o.id_oeuvre AND og.id_genre = :genre)';
-            $parametres['genre'] = $filtres['genre'];
+            $parameters['genre'] = $filters['genre'];
         }
-        if (!empty($filtres['annee'])) {
+        if (!empty($filters['annee'])) {
             $conditions[] = 'o.annee_sortie = :annee';
-            $parametres['annee'] = $filtres['annee'];
+            $parameters['annee'] = $filters['annee'];
         }
-        if (($filtres['note'] ?? '') === 'sans_note') {
+        if (($filters['note'] ?? '') === 'sans_note') {
             $conditions[] = 'n.note_moyenne IS NULL';
-        } elseif (isset($filtres['note']) && $filtres['note'] !== '') {
+        } elseif (isset($filters['note']) && $filters['note'] !== '') {
             $conditions[] = 'n.note_moyenne >= CAST(:note AS REAL)';
-            $parametres['note'] = $filtres['note'];
+            $parameters['note'] = $filters['note'];
         }
         if ($conditions !== []) { $sql .= ' WHERE ' . implode(' AND ', $conditions); }
         $tris = [
@@ -65,11 +65,11 @@ class OeuvreRepository extends BDD
             'annee_asc' => 'o.annee_sortie IS NULL, o.annee_sortie ASC',
             'note_desc' => 'n.note_moyenne IS NULL, n.note_moyenne DESC',
         ];
-        $sql .= ' ORDER BY ' . ($tris[$filtres['tri'] ?? 'titre_asc'] ?? $tris['titre_asc']) . ', o.id_oeuvre';
-        $requete = self::$pdo->prepare($sql);
-        $requete->execute($parametres);
+        $sql .= ' ORDER BY ' . ($tris[$filters['tri'] ?? 'titre_asc'] ?? $tris['titre_asc']) . ', o.id_oeuvre';
+        $request = self::$pdo->prepare($sql);
+        $request->execute($parameters);
         return array_map(static fn(array $ligne): Oeuvre => $ligne['type_oeuvre'] === 'film'
-            ? Film::fromLigne($ligne) : Serie::fromLigne($ligne), $requete->fetchAll());
+            ? Film::fromLigne($ligne) : Serie::fromLigne($ligne), $request->fetchAll());
     }
 
     public function findGenres(): array
@@ -77,7 +77,7 @@ class OeuvreRepository extends BDD
         return self::$pdo->query('SELECT id_genre, libelle FROM genre ORDER BY lower(libelle), id_genre')->fetchAll();
     }
 
-    public function findAnnees(): array
+    public function findyears(): array
     {
         return self::$pdo->query('SELECT DISTINCT annee_sortie FROM oeuvre WHERE annee_sortie IS NOT NULL ORDER BY annee_sortie DESC')->fetchAll(PDO::FETCH_COLUMN);
     }
@@ -91,9 +91,9 @@ class OeuvreRepository extends BDD
                     ON n.id_oeuvre = o.id_oeuvre
                 WHERE o.id_oeuvre = :id');
         $requete->execute(['id' => $id]);
-        $ligne = $requete->fetch();
-        if ($ligne === false) { return null; }
-        return $ligne['type_oeuvre'] === 'film' ? Film::fromLigne($ligne) : Serie::fromLigne($ligne);
+        $line = $requete->fetch();
+        if ($line === false) { return null; }
+        return $line['type_oeuvre'] === 'film' ? Film::fromLigne($line) : Serie::fromLigne($line);
     }
 
     public function findSeasonsBySerieId(int $idSerie): array

@@ -12,7 +12,7 @@ class OeuvreView
      * @param bool $estConnecte
      * @param array|null $saisons
      */
-    public function afficherOeuvre(Oeuvre $oeuvre, bool $estConnecte, array $saisons = null): void
+    public function displayOeuvre(Oeuvre $oeuvre, bool $estConnecte, ?array $saisons = null): void
     {
         ?>
         <!doctype html>
@@ -20,18 +20,18 @@ class OeuvreView
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title><?= e($oeuvre->getTitre()) ?> - IML</title>
+            <title><?= e($oeuvre->getTitle()) ?> - IML</title>
             <link rel="stylesheet" href="css/style.css">
         </head>
 
         <body>
             <header>
                 <div class="nav-gauche">
-                    <a href="index.php?module=catalogue&route=index" class="logo">
+                    <a href="index.php?module=library&route=index" class="logo">
                         In the Mood for Log
                     </a>
 
-                    <a href="index.php?module=catalogue&route=index" class="btn-nav">
+                    <a href="index.php?module=library&route=index" class="btn-nav">
                         Catalogue
                     </a>
                 </div>
@@ -39,8 +39,8 @@ class OeuvreView
                 <div class="nav-droite">
                     <a href="#" class="btn-nav">Notifications</a>
 
-                    <a href="index.php?module=utilisateur&route=<?= $estConnecte ? 'profil' : 'inscription' ?>" class="btn-nav">
-                        <?= $estConnecte ? 'Profil' : 'Créer un compte' ?>
+                    <a href="index.php?module=utilisateur&route=<?= $estConnecte ? 'profile' : 'registration' ?>" class="btn-nav">
+                        <?= $estConnecte ? 'Profile' : 'Créer un compte' ?>
                     </a>
                 </div>
             </header>
@@ -50,23 +50,23 @@ class OeuvreView
                     <section class="Oeuvre-details">
 
                         <div class="oeuvre-affiche">
-                            <?php if ($oeuvre->getAfficheUrl() !== null): ?>
+                            <?php if ($oeuvre->getCoverUrl() !== null): ?>
                                 <img
-                                    src="<?= e($oeuvre->getAfficheUrl()) ?>"
-                                    alt="Affiche de <?= e($oeuvre->getTitre()) ?>"
+                                    src="<?= e($oeuvre->getCoverUrl()) ?>"
+                                    alt="Affiche de <?= e($oeuvre->getTitle()) ?>"
                                 >
                             <?php else: ?>
-                                <span>Affiche de <?= e($oeuvre->getTitre()) ?></span>
+                                <span>Affiche de <?= e($oeuvre->getTitle()) ?></span>
                             <?php endif; ?>
                         </div>
 
                         <div class="oeuvre-info">
-                            <h1><?= e($oeuvre->getTitre()) ?></h1>
+                            <h1><?= e($oeuvre->getTitle()) ?></h1>
 
                             <p>
                                 <strong>Date de sortie :</strong>
-                                <?= $oeuvre->getDateSortie() !== null
-                                    ? e((string) $oeuvre->getDateSortie())
+                                <?= $oeuvre->getReleaseDate() !== null
+                                    ? e((string) $oeuvre->getReleaseDate())
                                     : 'Inconnue'
                                 ?>
                             </p>
@@ -78,9 +78,9 @@ class OeuvreView
 
                             <p>
                                 <strong>Note moyenne :</strong>
-                                <?= $oeuvre->getNoteMoyenne() === null
+                                <?= $oeuvre->getAverageRating() === null
                                     ? 'Pas encore noté'
-                                    : '★ ' . e(number_format($oeuvre->getNoteMoyenne(), 1, ',', '')) . '/5'
+                                    : '★ ' . e(number_format($oeuvre->getAverageRating(), 1, ',', '')) . '/5'
                                 ?>
                             </p>
 
@@ -92,9 +92,9 @@ class OeuvreView
                     </section>
                     <?php if ($saisons !== null): ?>
                         <section class="saisons">
-                            <h2>Saisons</h2>
+                            <h2>Saisons</h2>    
                             <?php foreach ($saisons as $season): ?>
-                                <p>Saison <?= e($season->getNumero()) ?> - Nombre d'épisodes : <?= e($season->getNbEpisodes()) ?> </p>
+                                <p>Saison <?= e($season->getNumber()) ?> - Nombre d'épisodes : <?= e($season->getNbEpisodes()) ?> </p>
                             <?php endforeach; ?>
                         </section>
                     <?php endif; ?>

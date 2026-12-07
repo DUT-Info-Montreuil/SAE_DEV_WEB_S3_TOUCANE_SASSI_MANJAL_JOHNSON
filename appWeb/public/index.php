@@ -1,7 +1,7 @@
 <?php
     session_start();
 
-    require_once __DIR__ . '/../src/catalogue/CatalogueRouter.php';
+    require_once __DIR__ . '/../src/Library/LibraryRouter.php';
     require_once __DIR__ . '/../src/Utilisateur/UtilisateurRouter.php';
 
     // Une ancienne session peut référencer un compte absent de la base SQLite.
@@ -14,10 +14,10 @@
         }
     }
 
-    $module = $_GET['module'] ?? 'catalogue';
+    $module = $_GET['module'] ?? 'library';
 
-    if ($module === 'catalogue') {
-        $router = new CatalogueRouter();
+    if ($module === 'library') {
+        $router = new LibraryRouter();
         $router->router();
     } elseif ($module === 'utilisateur') {
         $router = new UtilisateurRouter();
