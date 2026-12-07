@@ -31,7 +31,7 @@
         <div>
             <label for="mdp">Mot de passe</label>
             <input type="password" id="mdp" name="mdp" minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="aide-mdp" required>
-            <p id="aide-mdp">Au moins 8 caractères, au maximum 72 octets.</p>
+            <p id="aide-mdp">Au moins 8 caractères</p>
         </div>
         <div>
             <label for="email">Adresse e-mail</label>
