@@ -42,9 +42,9 @@
             <input type="email" id="email" name="email" maxlength="255" autocomplete="email" value="<?= e($valeurs['email']) ?>" required>
         </div>
         <div>
+        </div>
             <label for="bio">Bio (facultative)</label>
             <textarea id="bio" name="bio" rows="4" maxlength="10000"><?= e($valeurs['bio']) ?></textarea>
-        </div>
         <button type="submit">S’inscrire</button>
     </form>
 </main>

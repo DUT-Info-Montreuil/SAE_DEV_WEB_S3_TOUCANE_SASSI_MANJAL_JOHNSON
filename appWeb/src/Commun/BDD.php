@@ -22,3 +22,4 @@ class BDD {
         return self::$pdo;
     }
 }
+?>
