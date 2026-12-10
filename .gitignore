@@ -21,6 +21,6 @@ error_log
 *.sqlite-shm
 *.sqlite.lock
 *.sqlite.*.tmp
-appWeb/data/rapport-images.csv
+appWeb/data/
 appWeb\scripts\generer-utilisateurs-demo.py
 appWeb/scripts/generer-utilisateurs-demo.py
