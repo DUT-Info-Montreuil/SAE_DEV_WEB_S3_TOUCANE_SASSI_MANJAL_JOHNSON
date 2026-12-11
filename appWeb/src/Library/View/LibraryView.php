@@ -19,13 +19,13 @@ class LibraryView
         ];
         $this->renderPageStart('Catalogue - IML', 'index', $isConnected);
         ?>
-        <main>
+        <main class="container-fluid contenu-page">
             <form method="GET" action="index.php">
                 <input type="hidden" name="module" value="library">
                 <input type="hidden" name="route" value="index">
-                <div class="barre-recherche">
-                    <input type="text" name="q" aria-label="Rechercher un titre" placeholder="Rechercher un titre" value="<?= e($filters['q']) ?>">
-                    <button type="submit" class="btn-action">Rechercher</button>
+                <div class="barre-recherche d-flex gap-2 gap-sm-3 mb-3">
+                    <input class="form-control" type="text" name="q" aria-label="Rechercher un titre" placeholder="Rechercher un titre" value="<?= e($filters['q']) ?>">
+                    <button type="submit" class="btn btn-action">Rechercher</button>
                 </div>
                 <?php $this->renderFilterControls($filters, $genres, $years, $tris, 'index', false); ?>
             </form>
@@ -52,15 +52,15 @@ class LibraryView
         ];
         $this->renderPageStart('Classement - IML', 'ranking', $isConnected);
         ?>
-        <main>
+        <main class="container-fluid contenu-page">
             <h1>Œuvres les plus populaires</h1>
             <p class="sous-titre">Classement basé sur les suivis, les avis et les notes des membres.</p>
             <form method="GET" action="index.php">
                 <input type="hidden" name="module" value="library">
                 <input type="hidden" name="route" value="ranking">
-                <div class="barre-recherche">
-                    <input type="text" name="q" aria-label="Filtrer par titre" placeholder="Filtrer par titre" value="<?= e($filters['q']) ?>">
-                    <button type="submit" class="btn-action">Filtrer</button>
+                <div class="barre-recherche d-flex gap-2 gap-sm-3 mb-3">
+                    <input class="form-control" type="text" name="q" aria-label="Filtrer par titre" placeholder="Filtrer par titre" value="<?= e($filters['q']) ?>">
+                    <button type="submit" class="btn btn-action">Filtrer</button>
                 </div>
                 <?php $this->renderFilterControls($filters, $genres, $years, $criteres, 'ranking', true); ?>
             </form>
@@ -80,16 +80,16 @@ class LibraryView
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title><?= e($title) ?></title>
-            <link rel="stylesheet" href="css/style.css?v=3">
+            <?php require __DIR__ . '/../../Commun/Styles.php'; ?>
         </head>
         <body>
-        <header>
-            <div class="nav-gauche">
+        <header class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="d-flex align-items-center flex-wrap gap-3 gap-lg-4">
                 <a href="index.php?module=library&route=index" class="logo">In the Mood for Log</a>
                 <a href="index.php?module=library&route=index" class="btn-nav<?= $activeRoute === 'index' ? ' actif' : '' ?>">Catalogue</a>
                 <a href="index.php?module=library&route=ranking" class="btn-nav<?= $activeRoute === 'ranking' ? ' actif' : '' ?>">Classement</a>
             </div>
-            <div class="nav-droite">
+            <div class="d-flex align-items-center flex-wrap gap-3 gap-lg-4">
                 <a href="#" class="btn-nav">Notifications</a>
                 <?php if ($isConnected): ?>
                     <a href="index.php?module=user&route=profile" class="btn-nav">Profil</a>
@@ -105,44 +105,44 @@ class LibraryView
     private function renderFilterControls(array $filters, array $genres, array $years, array $sorts, string $resetRoute, bool $withLimit): void
     {
         ?>
-        <div class="barre-filtres">
-            <select name="genre" aria-label="Genre" <?= $genres === [] ? 'disabled' : '' ?>>
+        <div class="barre-filtres d-flex flex-wrap gap-2">
+            <select class="form-select" name="genre" aria-label="Genre" <?= $genres === [] ? 'disabled' : '' ?>>
                 <option value=""><?= $genres === [] ? 'Aucun genre disponible' : 'Tous les genres' ?></option>
                 <?php foreach ($genres as $genre): ?>
                     <option value="<?= e((string) $genre['id_genre']) ?>" <?= $filters['genre'] === (string) $genre['id_genre'] ? 'selected' : '' ?>><?= e($genre['libelle']) ?></option>
                 <?php endforeach; ?>
             </select>
-            <select name="type" aria-label="Type">
+            <select class="form-select" name="type" aria-label="Type">
                 <option value="">Tous les types</option>
                 <option value="film" <?= $filters['type'] === 'film' ? 'selected' : '' ?>>Films</option>
                 <option value="serie" <?= $filters['type'] === 'serie' ? 'selected' : '' ?>>Séries</option>
             </select>
-            <select name="note" aria-label="Note moyenne minimale">
+            <select class="form-select" name="note" aria-label="Note moyenne minimale">
                 <option value="">Toutes les notes</option>
                 <?php foreach (['sans_note' => 'Pas encore notées', '0' => 'Avec une note', '1' => '1/5 et plus', '2' => '2/5 et plus', '3' => '3/5 et plus', '4' => '4/5 et plus', '5' => '5/5'] as $valeur => $libelle): ?>
                     <option value="<?= e((string) $valeur) ?>" <?= $filters['note'] === (string) $valeur ? 'selected' : '' ?>><?= e($libelle) ?></option>
                 <?php endforeach; ?>
             </select>
-            <select name="annee" aria-label="Année de sortie">
+            <select class="form-select" name="annee" aria-label="Année de sortie">
                 <option value="">Toutes les années</option>
                 <?php foreach ($years as $year): ?>
                     <option value="<?= e((string) $year) ?>" <?= $filters['annee'] === (string) $year ? 'selected' : '' ?>><?= e((string) $year) ?></option>
                 <?php endforeach; ?>
             </select>
-            <select name="tri" aria-label="Trier par">
+            <select class="form-select" name="tri" aria-label="Trier par">
                 <?php foreach ($sorts as $valeur => $libelle): ?>
                     <option value="<?= e($valeur) ?>" <?= $filters['tri'] === $valeur ? 'selected' : '' ?>><?= e($libelle) ?></option>
                 <?php endforeach; ?>
             </select>
             <?php if ($withLimit): ?>
-                <select name="limite" aria-label="Nombre d'œuvres">
+                <select class="form-select" name="limite" aria-label="Nombre d'œuvres">
                     <?php foreach (['10' => 'Top 10', '20' => 'Top 20', '50' => 'Top 50', '100' => 'Top 100'] as $valeur => $libelle): ?>
                         <option value="<?= e($valeur) ?>" <?= ($filters['limite'] ?? '50') === $valeur ? 'selected' : '' ?>><?= e($libelle) ?></option>
                     <?php endforeach; ?>
                 </select>
             <?php endif; ?>
-            <button type="submit">Appliquer</button>
-            <a href="index.php?module=library&route=<?= e($resetRoute) ?>" class="btn-action">Réinitialiser</a>
+            <button type="submit" class="btn btn-action">Appliquer</button>
+            <a href="index.php?module=library&route=<?= e($resetRoute) ?>" class="btn btn-action">Réinitialiser</a>
         </div>
         <?php
     }
@@ -153,14 +153,14 @@ class LibraryView
     private function renderWorkGrid(array $works, bool $showRank): void
     {
         ?>
-        <section class="grille">
+        <section class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 gx-3 gx-md-4 gy-4">
             <?php if ($works === []): ?>
-                <p>Aucun résultat pour cette recherche.</p>
+                <p class="w-100 grille-vide">Aucun résultat pour cette recherche.</p>
             <?php endif; ?>
             <?php foreach ($works as $index => $work): ?>
-                <a class="cliquable-carte" href="index.php?module=library&route=work&id=<?= e((string) $work->getId()) ?>">
-                    <article class="carte">
-                        <div class="carte-affiche">
+                <a class="col cliquable-carte" href="index.php?module=library&route=work&id=<?= e((string) $work->getId()) ?>">
+                    <article class="carte d-flex flex-column">
+                        <div class="carte-affiche d-flex align-items-center justify-content-center">
                             <?php if ($showRank): ?>
                                 <span class="carte-rang">#<?= e((string) ($index + 1)) ?></span>
                             <?php endif; ?>

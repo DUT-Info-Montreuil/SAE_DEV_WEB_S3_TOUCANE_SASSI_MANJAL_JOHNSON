@@ -21,12 +21,12 @@ class WorkView
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title><?= e($work->getTitle()) ?> - IML</title>
-            <link rel="stylesheet" href="css/style.css?v=3">
+            <?php require __DIR__ . '/../../Commun/Styles.php'; ?>
         </head>
 
         <body>
-            <header>
-                <div class="nav-gauche">
+            <header class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center flex-wrap gap-3 gap-lg-4">
                     <a href="index.php?module=library&route=index" class="logo">
                         In the Mood for Log
                     </a>
@@ -40,7 +40,7 @@ class WorkView
                     </a>
                 </div>
 
-                <div class="nav-droite">
+                <div class="d-flex align-items-center flex-wrap gap-3 gap-lg-4">
                     <a href="#" class="btn-nav">Notifications</a>
 
                     <a href="index.php?module=user&route=<?= $estConnecte ? 'profile' : 'registration' ?>" class="btn-nav">
@@ -49,13 +49,14 @@ class WorkView
                 </div>
             </header>
 
-            <main>
+            <main class="container-fluid contenu-page">
                 <section class="page-oeuvre">
-                    <section class="Oeuvre-details">
+                    <section class="Oeuvre-details row g-4">
 
-                        <div class="oeuvre-affiche">
+                        <div class="oeuvre-affiche col-12 col-sm-5 col-lg-4">
                             <?php if ($work->getCoverUrl() !== null): ?>
                                 <img
+                                    class="img-fluid w-100"
                                     src="<?= e($work->getCoverUrl()) ?>"
                                     alt="Affiche de <?= e($work->getTitle()) ?>"
                                 >
@@ -64,7 +65,7 @@ class WorkView
                             <?php endif; ?>
                         </div>
 
-                        <div class="oeuvre-info">
+                        <div class="oeuvre-info col-12 col-sm-7 col-lg-8">
                             <h1><?= e($work->getTitle()) ?></h1>
 
                             <p>
@@ -95,7 +96,7 @@ class WorkView
                         </div>
                     </section>
                     <?php if ($saisons !== null): ?>
-                        <section class="saisons">
+                        <section class="saisons mt-4">
                             <h2>Saisons</h2>    
                             <?php foreach ($saisons as $season): ?>
                                 <p>Saison <?= e($season->getNumber()) ?> - Nombre d'épisodes : <?= e($season->getNbEpisodes()) ?> </p>
