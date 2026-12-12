@@ -16,7 +16,7 @@ class EditProfileUser
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
-            <form class="formulaire-compte d-grid gap-3" action="index.php?module=user&route=profile&edit=1" method="post">
+            <form class="formulaire-compte d-grid gap-3" action="index.php?module=user&amp;route=profile&amp;edit=1" method="post">
                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                 <div>
                     <label class="form-label" for="pseudo">Pseudo</label>
