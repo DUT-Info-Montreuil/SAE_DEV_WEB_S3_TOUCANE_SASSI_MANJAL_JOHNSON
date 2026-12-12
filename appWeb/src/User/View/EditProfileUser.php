@@ -35,7 +35,10 @@ class EditProfileUser
                     <input class="form-control" type="password" id="mdp" name="mdp" minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="aide-mdp">
                     <p class="form-text" id="aide-mdp">Renseigne au moins 8 caractères pour changer ton mot de passe.</p>
                 </div>
-                <button class="btn btn-action mt-1" type="submit">Enregistrer</button>
+                <div class="d-flex gap-3 mt-1">
+                    <a href="index.php?module=user&route=profile" class="btn btn-action">Annuler</a>
+                    <button class="btn btn-action mt-1" type="submit">Enregistrer</button>
+                </div>
             </form>
         </section>
     <?php
