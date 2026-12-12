@@ -2,15 +2,17 @@
 require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/User.php';
 require_once __DIR__ . '/PersonalUserLibrary.php';
+require_once __DIR__ . '/EditProfileUser.php';
 
 class UserView
 {
-
+    private EditProfileUser $editProfileUser;
     private PersonalUserLibrary $personalLibrary;
 
     public function __construct()
     {
         $this->personalLibrary = new PersonalUserLibrary();
+        $this->editProfileUser = new EditProfileUser();
     }
 
     public function displayRegistration(array $valeurs, array $errors, string $csrfToken): void
@@ -56,50 +58,26 @@ class UserView
                     <p><strong>Pseudo :</strong> <?= e($user->getPseudo()) ?></p>
                     <p><strong>Adresse e-mail :</strong> <?= e($user->getEmail()) ?></p>
                 </section>
-                <form class="mt-4" action="index.php?module=user&amp;route=signOut" method="post">
-                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                    <button type="submit" class="btn btn-action">Se déconnecter</button>
-                </form>
-                <!-- Section Bibliothèque Personnelle -->
-                <section class="mt-5 mb-5">
-                    <?php $this->personalLibrary->display($user, $works); ?>
-                </section>
-
-                <section class="mt-4">
-                    <h2>Modifier le profil</h2>
-                    <?php if ($errors !== []): ?>
-                        <div class="alert alerte-formulaire" role="alert">
-                            <?php foreach ($errors as $error): ?>
-                                <p><?= e($error) ?></p>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                    <form class="formulaire-compte d-grid gap-3" action="index.php?module=user&amp;route=profile" method="post">
+                <div class="d-flex align-items-center gap-3 mt-4">
+                    <form action="index.php?module=user&amp;route=signOut" method="post" class="m-0">
                         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                        <div>
-                            <label class="form-label" for="pseudo">Pseudo</label>
-                            <input class="form-control" type="text" id="pseudo" name="pseudo" maxlength="50" autocomplete="username" value="<?= e($values['pseudo']) ?>" required>
-                        </div>
-                        <div>
-                            <label class="form-label" for="email">Adresse e-mail</label>
-                            <input class="form-control" type="email" id="email" name="email" maxlength="255" autocomplete="email" value="<?= e($values['email']) ?>" required>
-                        </div>
-                        <div>
-                            <label class="form-label" for="bio">Bio (facultative)</label>
-                            <textarea class="form-control" id="bio" name="bio" rows="4" maxlength="10000"><?= e($values['bio']) ?></textarea>
-                        </div>
-                        <div>
-                            <label class="form-label" for="mdp">Nouveau mot de passe (facultatif)</label>
-                            <input class="form-control" type="password" id="mdp" name="mdp" minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="aide-mdp">
-                            <p class="form-text" id="aide-mdp">Renseigne au moins 8 caractères pour changer ton mot de passe.</p>
-                        </div>
-                        <button class="btn btn-action mt-1" type="submit">Enregistrer</button>
+                        <button type="submit" class="btn btn-action">Se déconnecter</button>
                     </form>
-                </section>
+                    <a href="index.php?module=user&amp;route=profile&amp;edit=1" class="btn btn-action">
+                        Modifier Profil
+                    </a>
+                </div>
+                <?php if (isset($_GET['edit']) && $_GET['edit'] === '1'): ?>
+                    <!-- Si on clique sur "Modifier Profil", on affiche le formulaire -->
+                    <?php $this->editProfileUser->display($csrfToken, $values, $errors); ?>
+                <?php else: ?>
+                    <!-- Sinon, on affiche la bibliothèque personnelle -->
+                    <section class="mt-5 mb-5">
+                        <?php $this->personalLibrary->display($user, $works); ?>
+                    </section>
+                <?php endif; ?>
             </main>
-
         </body>
-
         </html>
         <?php
     }
