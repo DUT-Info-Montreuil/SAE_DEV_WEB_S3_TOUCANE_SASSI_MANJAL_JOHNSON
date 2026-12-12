@@ -17,7 +17,7 @@ error_log
 *.sqlite3
 *.db
 *.sqlite-journal
-*.sqlite-wal
+*.sqlite-walv
 *.sqlite-shm
 *.sqlite.lock
 *.sqlite.*.tmp
