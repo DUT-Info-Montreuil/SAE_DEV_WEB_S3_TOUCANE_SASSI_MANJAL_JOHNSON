@@ -47,7 +47,7 @@ class UserView
                     <p><strong>Pseudo :</strong> <?= e($user->getPseudo()) ?></p>
                     <p><strong>Adresse e-mail :</strong> <?= e($user->getEmail()) ?></p>
                 </section>
-                <form class="mt-4" action="index.php?module=user&amp;route=deconnexion" method="post">
+                <form class="mt-4" action="index.php?module=user&amp;route=signOut" method="post">
                     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                     <button type="submit" class="btn btn-action">Se déconnecter</button>
                 </form>

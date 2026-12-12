@@ -15,7 +15,7 @@ class UserRouter
             $controller->registration();
         } elseif ($route === 'signIn') {
             $controller->signIn();
-        } elseif ($route === 'signOut') {
+        } elseif ($route === 'signOut' || $route === 'deconnexion') {
             $controller->signOut();
         } else {
             http_response_code(404);
