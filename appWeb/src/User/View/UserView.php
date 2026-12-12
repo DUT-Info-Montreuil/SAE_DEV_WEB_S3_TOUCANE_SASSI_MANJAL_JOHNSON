@@ -1,9 +1,18 @@
 <?php
 require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/User.php';
+require_once __DIR__ . '/PersonalUserLibrary.php';
 
 class UserView
 {
+
+    private PersonalUserLibrary $personalLibrary;
+
+    public function __construct()
+    {
+        $this->personalLibrary = new PersonalUserLibrary();
+    }
+
     public function displayRegistration(array $valeurs, array $errors, string $csrfToken): void
     {
         require __DIR__ . '/RegistrationUser.php';
@@ -14,7 +23,7 @@ class UserView
         require __DIR__ . '/SignInUser.php';
     }
 
-    public function displayProfile(User $user, string $csrfToken, array $values, array $errors): void
+    public function displayProfile(User $user, string $csrfToken, array $values, array $errors, array $works = []): void
     {
         ?>
         <!doctype html>
@@ -51,6 +60,11 @@ class UserView
                     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                     <button type="submit" class="btn btn-action">Se déconnecter</button>
                 </form>
+                <!-- Section Bibliothèque Personnelle -->
+                <section class="mt-5 mb-5">
+                    <?php $this->personalLibrary->display($user, $works); ?>
+                </section>
+
                 <section class="mt-4">
                     <h2>Modifier le profil</h2>
                     <?php if ($errors !== []): ?>

@@ -158,4 +158,27 @@ class WorkRepository extends Database
         }
         return [];
     }
+
+    /**
+     * Récupère les œuvres suivies par un utilisateur.
+     * @return Work[]
+     */
+    public function findUserFollowingWorkByUserId(int $userId): array
+    {
+        $sql = 'SELECT o.*, o.id_oeuvre AS id, o.type AS type_oeuvre,
+                    o.annee_sortie AS date_sortie, o.duree_minutes AS duree,
+                    n.note_moyenne, s.statut AS statut_suivi
+                FROM oeuvre o
+                INNER JOIN suivi s ON s.id_oeuvre = o.id_oeuvre
+                LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne FROM avis GROUP BY id_oeuvre) n
+                    ON n.id_oeuvre = o.id_oeuvre
+                WHERE s.id_utilisateur = :id_utilisateur
+                ORDER BY s.date_maj DESC, lower(o.titre) ASC';
+
+        $request = self::$pdo->prepare($sql);
+        $request->execute(['id_utilisateur' => $userId]);
+
+        return array_map(static fn(array $ligne): Work => $ligne['type_oeuvre'] === 'film'
+            ? Film::fromLigne($ligne) : Series::fromLigne($ligne), $request->fetchAll());
+    }
 }

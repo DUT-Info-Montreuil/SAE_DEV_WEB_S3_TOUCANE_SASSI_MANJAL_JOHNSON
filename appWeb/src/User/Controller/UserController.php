@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../Library/Model/WorkRepository.php';
 require_once __DIR__ . '/../Model/UserRepository.php';
 require_once __DIR__ . '/../View/UserView.php';
 
@@ -71,14 +72,16 @@ class UserController
                         $errors[] = 'Impossible de modifier le profil pour le moment. Merci de réessayer.';
                     }
                 }
-
                 if ($errors !== [] && http_response_code() !== 500) {
                     http_response_code(422);
                 }
             }
         }
 
-        $this->userView->displayProfile($user, $_SESSION['csrf_token'], $values, $errors);
+        $workRepository = new WorkRepository();
+        $works = $workRepository->findUserFollowingWorkByUserId((int) $user->getId());
+
+        $this->userView->displayProfile($user, $_SESSION['csrf_token'], $values, $errors, $works);
     }
 
     public function registration(): void
@@ -263,5 +266,4 @@ class UserController
 
         header('Location: index.php?module=library&route=index', true, 303);
     }
-
 }
