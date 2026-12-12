@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../../Commun/Xss.php';
+require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/Work.php';
 
 class LibraryView
@@ -80,7 +80,7 @@ class LibraryView
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title><?= e($title) ?></title>
-            <?php require __DIR__ . '/../../Commun/Styles.php'; ?>
+            <?php require __DIR__ . '/../../Common/Styles.php'; ?>
         </head>
         <body>
         <header class="d-flex align-items-center justify-content-between flex-wrap gap-3">

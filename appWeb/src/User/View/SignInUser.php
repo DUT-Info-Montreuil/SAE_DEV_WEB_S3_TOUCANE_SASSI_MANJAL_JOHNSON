@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Se connecter - IML</title>
-    <?php require __DIR__ . '/../../Commun/Styles.php'; ?>
+    <?php require __DIR__ . '/../../Common/Styles.php'; ?>
 </head>
 <body>
 <header class="d-flex align-items-center justify-content-between flex-wrap gap-3">

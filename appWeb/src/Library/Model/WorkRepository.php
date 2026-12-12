@@ -1,10 +1,10 @@
 <?php
-require_once __DIR__ . '/../../Commun/BDD.php';
+require_once __DIR__ . '/../../Common/Database.php';
 require_once __DIR__ . '/Film.php';
-require_once __DIR__ . '/Serie.php';
+require_once __DIR__ . '/Series.php';
 require_once __DIR__ . '/Season.php';
 
-class WorkRepository extends BDD
+class WorkRepository extends Database
 {
     /** @return Work[] */
     public function findAll(): array
@@ -39,7 +39,7 @@ class WorkRepository extends BDD
         $request = self::$pdo->prepare($sql);
         $request->execute($parameters);
         return array_map(static fn(array $ligne): Work => $ligne['type_oeuvre'] === 'film'
-            ? Film::fromLigne($ligne) : Serie::fromLigne($ligne), $request->fetchAll());
+            ? Film::fromLigne($ligne) : Series::fromLigne($ligne), $request->fetchAll());
     }
 
     /**
@@ -77,7 +77,7 @@ class WorkRepository extends BDD
         $request->execute();
 
         return array_map(static fn(array $ligne): Work => $ligne['type_oeuvre'] === 'film'
-            ? Film::fromLigne($ligne) : Serie::fromLigne($ligne), $request->fetchAll());
+            ? Film::fromLigne($ligne) : Series::fromLigne($ligne), $request->fetchAll());
     }
 
     private function buildWhereClause(array $filters, array &$parameters): string
@@ -136,7 +136,7 @@ class WorkRepository extends BDD
         $requete->execute(['id' => $id]);
         $line = $requete->fetch();
         if ($line === false) { return null; }
-        return $line['type_oeuvre'] === 'film' ? Film::fromLigne($line) : Serie::fromLigne($line);
+        return $line['type_oeuvre'] === 'film' ? Film::fromLigne($line) : Series::fromLigne($line);
     }
 
     public function findSeasonsBySerieId(int $idSerie): array

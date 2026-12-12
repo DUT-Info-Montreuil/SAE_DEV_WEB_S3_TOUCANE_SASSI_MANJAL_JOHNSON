@@ -1,8 +1,8 @@
 <?php
-require_once __DIR__ . '/../../Commun/BDD.php';
+require_once __DIR__ . '/../../Common/Database.php';
 require_once __DIR__ . '/User.php';
 
-class UserRepository extends BDD
+class UserRepository extends Database
 {
     /** @return User[] */
     public function findAll(): array
@@ -64,6 +64,26 @@ class UserRepository extends BDD
             mot_de_passe = :mot_de_passe, avatar = :avatar, bio = :bio, date_inscription = :date_inscription,
             profil_prive = :profil_prive, est_suspendu = :est_suspendu, id_role = :id_role WHERE id_utilisateur = :id');
         $request->execute($valeurs + ['id' => $user->getId()]);
+        return $request->rowCount() > 0;
+    }
+
+    public function updateProfile(int $id, string $pseudo, string $email, string $bio, ?string $passwordHash): bool
+    {
+        $request = self::$pdo->prepare('UPDATE utilisateur
+            SET pseudo = :pseudo, email = :email, bio = :bio, mot_de_passe = COALESCE(:password_hash, mot_de_passe)
+            WHERE id_utilisateur = :id AND NOT EXISTS (
+                SELECT 1 FROM utilisateur
+                WHERE id_utilisateur <> :id AND (
+                    lower(trim(pseudo)) = lower(trim(:pseudo)) OR lower(trim(email)) = lower(trim(:email))
+                )
+            )');
+        $request->execute([
+            'id' => $id,
+            'pseudo' => $pseudo,
+            'email' => $email,
+            'bio' => $bio,
+            'password_hash' => $passwordHash,
+        ]);
         return $request->rowCount() > 0;
     }
 

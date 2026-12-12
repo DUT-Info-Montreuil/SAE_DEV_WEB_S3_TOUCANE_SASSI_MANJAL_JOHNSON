@@ -5,4 +5,4 @@ Projet étudiant (SAE) : Multiplex est une application web de suivi de films et 
 
 Initialiser le catalogue avec `php scripts/initialiser-sqlite.php`, puis servir le dossier `appWeb/public`. Voir [database/README.md](database/README.md) pour les imports CSV.
 
-L’inscription est accessible depuis « Créer un compte » dans le catalogue, ou à l’adresse `index.php?module=utilisateur&route=inscription`. Le formulaire issu de la branche `creer_un_compte_0.1-Musa-Version` est adapté au schéma SQLite : pseudo, e-mail, mot de passe et bio facultative. Après inscription, une session est ouverte et le profil s’affiche. PHP nécessite les extensions PDO SQLite et mbstring.
+L’inscription est accessible depuis « Créer un compte » dans le catalogue, ou à l’adresse `index.php?module=user&route=registration`. Après inscription, une session est ouverte et le profil s’affiche. Le formulaire du profil permet de modifier le pseudo, l’e-mail, la bio et le mot de passe. PHP nécessite les extensions PDO SQLite et mbstring.

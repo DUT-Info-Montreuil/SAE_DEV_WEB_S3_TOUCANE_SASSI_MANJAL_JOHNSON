@@ -1,6 +1,6 @@
 
 <?php
-require_once __DIR__ . '/../../Commun/Xss.php';
+require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/Work.php';
 
 class WorkView
@@ -21,7 +21,7 @@ class WorkView
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title><?= e($work->getTitle()) ?> - IML</title>
-            <?php require __DIR__ . '/../../Commun/Styles.php'; ?>
+            <?php require __DIR__ . '/../../Common/Styles.php'; ?>
         </head>
 
         <body>
@@ -81,6 +81,15 @@ class WorkView
                                 <?= e($work->getType()) ?>
                             </p>
 
+                            <?php if ($work instanceof Series): ?>
+                                <?php if ($work->getSeasonCount() !== null): ?>
+                                    <p><strong>Nombre de saisons :</strong> <?= e((string) $work->getSeasonCount()) ?></p>
+                                <?php endif; ?>
+                                <?php if ($work->getEpisodeCount() !== null): ?>
+                                    <p><strong>Nombre total d’épisodes :</strong> <?= e((string) $work->getEpisodeCount()) ?></p>
+                                <?php endif; ?>
+                            <?php endif; ?>
+
                             <p>
                                 <strong>Note moyenne :</strong>
                                 <?= $work->getAverageRating() === null
@@ -97,9 +106,9 @@ class WorkView
                     </section>
                     <?php if ($saisons !== null): ?>
                         <section class="saisons mt-4">
-                            <h2>Saisons</h2>    
+                            <h2>Saisons</h2>
                             <?php foreach ($saisons as $season): ?>
-                                <p>Saison <?= e($season->getNumber()) ?> - Nombre d'épisodes : <?= e($season->getNbEpisodes()) ?> </p>
+                                <p>Saison <?= e((string) $season->getNumber()) ?> - Nombre d'épisodes : <?= e((string) ($season->getNbEpisodes() ?? 'Non renseigné')) ?></p>
                             <?php endforeach; ?>
                         </section>
                     <?php endif; ?>
