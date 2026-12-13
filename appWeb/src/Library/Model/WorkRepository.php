@@ -85,11 +85,11 @@ class WorkRepository extends Database
         $terme = trim($filters['q'] ?? '');
         $conditions = [];
         if ($terme !== '') {
-            self::$pdo->sqliteCreateFunction(
+            self::$pdo->CreateFunction(
                 'multiplex_minuscules',
                 static fn(string $texte): string => mb_strtolower($texte, 'UTF-8'),
                 1,
-                PDO::SQLITE_DETERMINISTIC
+                PDO\Sqlite::DETERMINISTIC
             );
             $conditions[] = 'instr(multiplex_minuscules(o.titre), :recherche) > 0';
             $parameters['recherche'] = mb_strtolower($terme, 'UTF-8');
