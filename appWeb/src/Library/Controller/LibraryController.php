@@ -60,19 +60,26 @@ class LibraryController
             http_response_code(400);
             die('ID d\'œuvre invalide');
         }
+
         $work = $this->workRepository->findById($idWork);
         if ($work === null) {
             http_response_code(404);
             die('Œuvre non trouvée');
         }
+
         $isConnected = isset($_SESSION['utilisateur_id']);
         $WorkView = new WorkView();
+        $avis = $this->workRepository->findAvisByOeuvreId($idWork);
+        $seasons = null;
+
         if (!$work->isFilm()) {
             $seasons = $this->workRepository->findSeasonsBySerieId($idWork);
-            $WorkView->displayWork($work, $isConnected, $seasons);
-        } else {
-            $WorkView->displayWork($work, $isConnected);
+
         }
+
+        $WorkView->displayWork($work, $isConnected, $seasons, $avis);
+
+
     }
 }
 

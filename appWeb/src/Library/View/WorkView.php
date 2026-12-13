@@ -2,6 +2,7 @@
 <?php
 require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/Work.php';
+require_once __DIR__ . '/ReviewView.php';
 
 class WorkView
 {
@@ -12,7 +13,7 @@ class WorkView
      * @param bool $estConnecte
      * @param array|null $saisons
      */
-    public function displayWork(Work $work, bool $estConnecte, ?array $saisons = null): void
+    public function displayWork(Work $work, bool $estConnecte, ?array $saisons = null, array $avis = []): void
     {
         ?>
         <!doctype html>
@@ -112,6 +113,12 @@ class WorkView
                             <?php endforeach; ?>
                         </section>
                     <?php endif; ?>
+                    <section>
+                        <?php
+                        $reviewView = new ReviewView();
+                        $reviewView->displayAvis($avis);
+                        ?>
+                    </section>
                 </section>
             </main>
         </body>

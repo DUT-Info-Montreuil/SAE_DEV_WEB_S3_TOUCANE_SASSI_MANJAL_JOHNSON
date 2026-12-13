@@ -358,6 +358,34 @@ h1 {
     font-weight: 500;
 }
 
+/* ---------- Avis publics ---------- */
+
+.review-card {
+    border: 1px solid var(--ambre);
+    border-radius: 0;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--ambre);
+    color: var(--fond);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+.review-rating {
+    color: var(--rideau);
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
 /* ---------- Mobile ---------- */
 
 @media (max-width: 640px) {

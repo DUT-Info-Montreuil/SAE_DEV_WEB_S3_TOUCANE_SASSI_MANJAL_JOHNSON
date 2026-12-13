@@ -181,4 +181,22 @@ class WorkRepository extends Database
         return array_map(static fn(array $ligne): Work => $ligne['type_oeuvre'] === 'film'
             ? Film::fromLigne($ligne) : Series::fromLigne($ligne), $request->fetchAll());
     }
+
+    /**
+     * Récupère tous les avis public pour une œuvre donnée
+     * @return array
+     */
+    public function findAvisByOeuvreId(int $idOeuvre): array
+    {
+        $sql = 'SELECT a.note, a.commentaire, a.date_publication, u.pseudo
+                FROM avis a
+                INNER JOIN utilisateur u ON u.id_utilisateur = a.id_utilisateur
+                WHERE a.id_oeuvre = :id_oeuvre
+                ORDER BY a.date_publication DESC';
+
+        $request = self::$pdo->prepare($sql);
+        $request->execute(['id_oeuvre' => $idOeuvre]);
+
+        return $request->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
