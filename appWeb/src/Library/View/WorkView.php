@@ -2,7 +2,7 @@
 <?php
 require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/Work.php';
-require_once __DIR__ . '/ReviewView.php';
+require_once __DIR__ . '/../../Common/HeaderView.php';
 
 class WorkView
 {
@@ -13,7 +13,7 @@ class WorkView
      * @param bool $estConnecte
      * @param array|null $saisons
      */
-    public function displayWork(Work $work, bool $estConnecte, ?array $saisons = null, array $avis = []): void
+    public function displayWork(Work $work, bool $estConnecte, ?array $saisons = null): void
     {
         ?>
         <!doctype html>
@@ -26,29 +26,10 @@ class WorkView
         </head>
 
         <body>
-            <header class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-                <div class="d-flex align-items-center flex-wrap gap-3 gap-lg-4">
-                    <a href="index.php?module=library&route=index" class="logo">
-                        In the Mood for Log
-                    </a>
-
-                    <a href="index.php?module=library&route=index" class="btn-nav">
-                        Catalogue
-                    </a>
-
-                    <a href="index.php?module=library&route=ranking" class="btn-nav">
-                        Classement
-                    </a>
-                </div>
-
-                <div class="d-flex align-items-center flex-wrap gap-3 gap-lg-4">
-                    <a href="#" class="btn-nav">Notifications</a>
-
-                    <a href="index.php?module=user&route=<?= $estConnecte ? 'profile' : 'registration' ?>" class="btn-nav">
-                        <?= $estConnecte ? 'Profile' : 'Créer un compte' ?>
-                    </a>
-                </div>
-            </header>
+            <?php
+            $header = new HeaderView();
+            $header->display($estConnecte, 'index');
+            ?>
 
             <main class="container-fluid contenu-page">
                 <section class="page-oeuvre">
@@ -113,12 +94,6 @@ class WorkView
                             <?php endforeach; ?>
                         </section>
                     <?php endif; ?>
-                    <section>
-                        <?php
-                        $reviewView = new ReviewView();
-                        $reviewView->displayAvis($avis);
-                        ?>
-                    </section>
                 </section>
             </main>
         </body>

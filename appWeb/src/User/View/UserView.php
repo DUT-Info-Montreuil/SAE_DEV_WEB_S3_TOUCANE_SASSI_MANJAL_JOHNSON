@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/User.php';
 require_once __DIR__ . '/PersonalUserLibrary.php';
 require_once __DIR__ . '/EditProfileUser.php';
+require_once __DIR__ . '/../../Common/HeaderView.php';
 
 class UserView
 {
@@ -40,17 +41,10 @@ class UserView
 
         <body>
 
-            <header class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-                <div class="d-flex align-items-center flex-wrap gap-3 gap-lg-4">
-                    <a href="index.php?module=library&route=index" class="logo">MULTIPLEX</a>
-                    <a href="index.php?module=library&route=index" class="btn-nav">Catalogue</a>
-                    <a href="index.php?module=library&route=ranking" class="btn-nav">Classement</a>
-                </div>
-                <div class="d-flex align-items-center flex-wrap gap-3 gap-lg-4">
-                    <a href="#" class="btn-nav">Notifications</a>
-                    <a href="index.php?module=user&route=profile" class="btn-nav">Profil</a>
-                </div>
-            </header>
+        <?php
+        $header = new HeaderView();
+        $header->display(true, 'profile');
+        ?>
 
             <main class="container-fluid contenu-page">
                 <h1>Mon Profil</h1>
