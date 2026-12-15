@@ -104,7 +104,12 @@ class WorkView
                         <section class="saisons mt-4">
                             <h2>Saisons</h2>
                             <?php foreach ($saisons as $season): ?>
-                                <p>Saison <?= e((string) $season->getNumber()) ?> - Nombre d'épisodes : <?= e((string) ($season->getNbEpisodes() ?? 'Non renseigné')) ?></p>
+                                <p>
+                                    <a class="btn-nav text-decoration-underline" href="index.php?module=library&amp;route=season&amp;id=<?= e((string) $season->getId()) ?>">
+                                        Saison <?= e((string) $season->getNumber()) ?>
+                                    </a>
+                                    · Nombre d'épisodes <?= e((string) ($season->getNbEpisodes() ?? 'non renseigné')) ?>
+                                </p>
                             <?php endforeach; ?>
                         </section>
                     <?php endif; ?>

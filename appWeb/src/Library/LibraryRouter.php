@@ -6,7 +6,14 @@ class LibraryRouter
     public function router(): void
     {
         $route = $_GET['route'] ?? 'index';
-        $controller = new LibraryController(new WorkRepository(), new ReviewRepository(), new LibraryView(), new WorkView());
+        $controller = new LibraryController(
+            new WorkRepository(),
+            new ReviewRepository(),
+            new LibraryView(),
+            new WorkView(),
+            new SeriesRatingRepository(),
+            new SeasonView()
+        );
 
         if ($route === 'index') {
             $controller->index();
@@ -16,6 +23,12 @@ class LibraryRouter
             $controller->work();
         } elseif ($route === 'rateWork') {
             $controller->rateWork();
+        } elseif ($route === 'season') {
+            $controller->season();
+        } elseif ($route === 'rateSeason') {
+            $controller->rateSeason();
+        } elseif ($route === 'rateEpisode') {
+            $controller->rateEpisode();
         } else {
             http_response_code(404);
             die('Route inconnue dans catalogue');
