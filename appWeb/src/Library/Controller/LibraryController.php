@@ -1,16 +1,18 @@
 <?php
+require_once __DIR__ . '/../../Common/Csrf.php';
+require_once __DIR__ . '/../Model/ReviewRepository.php';
 require_once __DIR__ . '/../Model/WorkRepository.php';
 require_once __DIR__ . '/../View/LibraryView.php';
+require_once __DIR__ . '/../View/WorkView.php';
 
 class LibraryController
 {
-    private WorkRepository $workRepository;
-    private LibraryView $libraryView;
-
-    public function __construct(WorkRepository $workRepository, LibraryView $libraryView)
-    {
-        $this->workRepository = $workRepository;
-        $this->libraryView = $libraryView;
+    public function __construct(
+        private WorkRepository $workRepository,
+        private ReviewRepository $reviewRepository,
+        private LibraryView $libraryView,
+        private WorkView $workView
+    ) {
     }
 
     public function index(): void
@@ -67,19 +69,57 @@ class LibraryController
             die('Œuvre non trouvée');
         }
 
-        $isConnected = isset($_SESSION['utilisateur_id']);
-        $WorkView = new WorkView();
-        $avis = $this->workRepository->findAvisByOeuvreId($idWork);
-        $seasons = null;
-
-        if (!$work->isFilm()) {
-            $seasons = $this->workRepository->findSeasonsBySerieId($idWork);
-
+        $userId = $_SESSION['utilisateur_id'] ?? null;
+        $isConnected = $userId !== null;
+        $userRating = null;
+        $csrfToken = null;
+        if ($isConnected) {
+            $userRating = $this->reviewRepository->findUserRating((int) $userId, $idWork);
+            $csrfToken = Csrf::token();
         }
 
-        $WorkView->displayWork($work, $isConnected, $seasons, $avis);
+        $avis = $this->reviewRepository->findByWorkId($idWork);
+        $seasons = $work->isFilm() ? null : $this->workRepository->findSeasonsBySerieId($idWork);
+        $this->workView->displayWork($work, $isConnected, $seasons, $avis, $userRating, $csrfToken);
+    }
 
+    public function rateWork(): void
+    {
+        $userId = $_SESSION['utilisateur_id'] ?? null;
+        if ($userId === null) {
+            http_response_code(401);
+            exit('Connecte-toi pour noter cette œuvre.');
+        }
 
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            header('Allow: POST');
+            http_response_code(405);
+            exit('Méthode non autorisée.');
+        }
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            http_response_code(403);
+            exit('Jeton CSRF invalide.');
+        }
+
+        $idWork = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($idWork === false) {
+            http_response_code(400);
+            exit('Identifiant d’œuvre invalide.');
+        }
+
+        $rating = filter_var($_POST['note'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 5]]);
+        if ($rating === false) {
+            http_response_code(422);
+            exit('Choisis une note entière entre 0 et 5 étoiles.');
+        }
+
+        if (!$this->reviewRepository->saveRating((int) $userId, $idWork, $rating)) {
+            http_response_code(404);
+            exit('Œuvre non trouvée.');
+        }
+
+        header('Location: index.php?module=library&route=work&id=' . $idWork . '#notation', true, 303);
     }
 }
 
