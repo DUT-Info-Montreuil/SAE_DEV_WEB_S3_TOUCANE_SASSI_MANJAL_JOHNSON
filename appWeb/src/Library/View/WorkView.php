@@ -14,8 +14,15 @@ class WorkView
      * @param bool $estConnecte
      * @param array|null $saisons
      */
-    public function displayWork(Work $work, bool $estConnecte, ?array $saisons = null, array $avis = []): void
-    {
+    public function displayWork(
+        Work $work,
+        bool $estConnecte,
+        ?array $saisons = null,
+        array $avis = [],
+        ?int $userRating = null,
+        ?string $csrfToken = null
+    ): void {
+        $reviewView = new ReviewView();
         ?>
         <!doctype html>
         <html lang="fr">
@@ -85,22 +92,28 @@ class WorkView
                                 <strong>Synopsis :</strong>
                                 <?= e($work->getSynopsis() ?: 'Aucun synopsis disponible') ?>
                             </p>
+
+                            <?php if ($csrfToken !== null): ?>
+                                <?php $reviewView->displayRatingForm((int) $work->getId(), $userRating, $csrfToken); ?>
+                            <?php elseif (!$estConnecte): ?>
+                                <p><a class="btn-nav" href="index.php?module=user&amp;route=signIn">Se connecter pour noter cette œuvre</a></p>
+                            <?php endif; ?>
                         </div>
                     </section>
                     <?php if ($saisons !== null): ?>
                         <section class="saisons mt-4">
                             <h2>Saisons</h2>
                             <?php foreach ($saisons as $season): ?>
-                                <p>Saison <?= e((string) $season->getNumber()) ?> - Nombre d'épisodes : <?= e((string) ($season->getNbEpisodes() ?? 'Non renseigné')) ?></p>
+                                <p>
+                                    <a class="btn-nav text-decoration-underline" href="index.php?module=library&amp;route=season&amp;id=<?= e((string) $season->getId()) ?>">
+                                        Saison <?= e((string) $season->getNumber()) ?>
+                                    </a>
+                                    · Nombre d'épisodes <?= e((string) ($season->getNbEpisodes() ?? 'non renseigné')) ?>
+                                </p>
                             <?php endforeach; ?>
                         </section>
                     <?php endif; ?>
-                        <section>
-                            <?php
-                            $reviewView = new ReviewView();
-                            $reviewView->displayAvis($avis);
-                            ?>
-                        </section>
+                    <?php $reviewView->displayAvis($avis); ?>
                 </section>
             </main>
         </body>

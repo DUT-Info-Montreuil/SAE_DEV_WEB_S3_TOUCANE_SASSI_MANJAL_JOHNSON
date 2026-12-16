@@ -3,6 +3,29 @@ require_once __DIR__ . '/../../Common/Xss.php';
 
 class ReviewView
 {
+    public function displayRatingForm(int $workId, ?int $userRating, string $csrfToken): void
+    {
+        ?>
+        <form id="notation" class="mb-3" action="index.php?module=library&amp;route=rateWork" method="post">
+            <input type="hidden" name="id" value="<?= e((string) $workId) ?>">
+            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+            <fieldset class="mb-3">
+                <legend class="h6">Ta note</legend>
+                <div class="d-flex flex-wrap gap-2">
+                    <?php for ($stars = 0; $stars <= 5; $stars++): ?>
+                        <input class="btn-check" type="radio" name="note" id="note-<?= $stars ?>"
+                               value="<?= $stars ?>" required<?= $userRating === $stars ? ' checked' : '' ?>>
+                        <label class="btn btn-action" for="note-<?= $stars ?>">
+                            <?= $stars ?><span aria-hidden="true">&nbsp;★</span><span class="visually-hidden"><?= $stars === 1 ? ' étoile' : ' étoiles' ?></span>
+                        </label>
+                    <?php endfor; ?>
+                </div>
+            </fieldset>
+            <button class="btn btn-action" type="submit">Enregistrer ma note</button>
+        </form>
+        <?php
+    }
+
     public function displayAvis(array $avis): void
     {
         ?>

@@ -21,6 +21,7 @@ class Season
     }
 
     public function getType(): string { return 'Saison'; }
+    public function getId(): ?int { return $this->id; }
     public function getNumber(): ?int { return $this->number; }
     public function getNbEpisodes(): ?int { return $this->nbEpisodes; }
 }
