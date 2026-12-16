@@ -20,7 +20,9 @@ class WorkView
         ?array $saisons = null,
         array $avis = [],
         ?int $userRating = null,
-        ?string $csrfToken = null
+        ?string $csrfToken = null,
+        ?string $userComment = null,
+        bool $hasWatched = false
     ): void {
         $reviewView = new ReviewView();
         ?>
@@ -81,24 +83,27 @@ class WorkView
                             <?php endif; ?>
 
                             <p>
-                                <strong>Note moyenne :</strong>
-                                <?= $work->getAverageRating() === null
-                                    ? 'Pas encore noté'
-                                    : '★ ' . e(number_format($work->getAverageRating(), 1, ',', '')) . '/5'
-                                ?>
-                            </p>
-
-                            <p>
                                 <strong>Synopsis :</strong>
                                 <?= e($work->getSynopsis() ?: 'Aucun synopsis disponible') ?>
                             </p>
-
-                            <?php if ($csrfToken !== null): ?>
-                                <?php $reviewView->displayRatingForm((int) $work->getId(), $userRating, $csrfToken); ?>
-                            <?php elseif (!$estConnecte): ?>
-                                <p><a class="btn-nav" href="index.php?module=user&amp;route=signIn">Se connecter pour noter cette œuvre</a></p>
-                            <?php endif; ?>
                         </div>
+                    </section>
+                    <section class="mt-4" id="notes" aria-labelledby="titre-notes">
+                        <h2 id="titre-notes">Notes</h2>
+                        <?php $reviewView->displayRatings($avis, $work->getAverageRating()); ?>
+                        <?php if ($hasWatched && $csrfToken !== null): ?>
+                            <?php $reviewView->displayRatingForm((int) $work->getId(), $userRating, $csrfToken); ?>
+                        <?php elseif ($csrfToken !== null): ?>
+                            <form class="mb-3" id="visionnage" action="index.php?module=library&amp;route=markWatched" method="post">
+                                <input type="hidden" name="id" value="<?= e((string) $work->getId()) ?>">
+                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                <button class="btn btn-action" type="submit">
+                                    <?= $work->isFilm() ? 'Marquer ce film comme vu' : 'Marquer cette série comme terminée' ?>
+                                </button>
+                            </form>
+                        <?php elseif (!$estConnecte): ?>
+                            <p><a class="btn-nav" href="index.php?module=user&amp;route=signIn">Se connecter pour noter cette œuvre</a></p>
+                        <?php endif; ?>
                     </section>
                     <?php if ($saisons !== null): ?>
                         <section class="saisons mt-4">
@@ -113,7 +118,7 @@ class WorkView
                             <?php endforeach; ?>
                         </section>
                     <?php endif; ?>
-                    <?php $reviewView->displayAvis($avis); ?>
+                    <?php $reviewView->displayAvis($avis, (int) $work->getId(), $userComment, $csrfToken, $hasWatched); ?>
                 </section>
             </main>
         </body>

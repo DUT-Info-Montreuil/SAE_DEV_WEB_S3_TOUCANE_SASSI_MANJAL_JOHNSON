@@ -54,7 +54,7 @@ class WorkRepository extends Database
                     n.note_moyenne, COALESCE(n.nb_avis, 0) AS nb_avis,
                     COALESCE(s.nb_suivis, 0) AS nb_suivis
                 FROM oeuvre o
-                LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne, count(*) AS nb_avis FROM avis GROUP BY id_oeuvre) n
+                LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne, count(*) AS nb_avis, count(note) AS nb_notes FROM avis GROUP BY id_oeuvre) n
                     ON n.id_oeuvre = o.id_oeuvre
                 LEFT JOIN (SELECT id_oeuvre, count(*) AS nb_suivis FROM suivi GROUP BY id_oeuvre) s
                     ON s.id_oeuvre = o.id_oeuvre';
@@ -65,7 +65,7 @@ class WorkRepository extends Database
             'score' => '(COALESCE(s.nb_suivis, 0) + COALESCE(n.nb_avis, 0) * 2) DESC, COALESCE(n.note_moyenne, 0) DESC',
             'suivis' => 'COALESCE(s.nb_suivis, 0) DESC, COALESCE(n.note_moyenne, 0) DESC',
             'avis' => 'COALESCE(n.nb_avis, 0) DESC, COALESCE(n.note_moyenne, 0) DESC',
-            'note' => '(COALESCE(n.nb_avis, 0) >= 3) DESC, COALESCE(n.note_moyenne, 0) DESC, COALESCE(n.nb_avis, 0) DESC',
+            'note' => '(COALESCE(n.nb_notes, 0) >= 3) DESC, COALESCE(n.note_moyenne, 0) DESC, COALESCE(n.nb_notes, 0) DESC',
         ];
         $sql .= ' ORDER BY ' . ($criteres[$filters['tri'] ?? 'score'] ?? $criteres['score']) . ', o.id_oeuvre LIMIT :limite';
 
@@ -180,5 +180,26 @@ class WorkRepository extends Database
 
         return array_map(static fn(array $ligne): Work => $ligne['type_oeuvre'] === 'film'
             ? Film::fromLigne($ligne) : Series::fromLigne($ligne), $request->fetchAll());
+    }
+
+    public function hasWatched(int $userId, int $workId): bool
+    {
+        $request = self::$pdo->prepare("SELECT 1 FROM suivi
+            WHERE id_utilisateur = :user_id AND id_oeuvre = :work_id AND statut = 'termine'");
+        $request->execute(['user_id' => $userId, 'work_id' => $workId]);
+
+        return $request->fetchColumn() !== false;
+    }
+
+    public function markAsWatched(int $userId, int $workId): bool
+    {
+        $request = self::$pdo->prepare("INSERT INTO suivi (id_utilisateur, id_oeuvre, statut)
+            SELECT :user_id, id_oeuvre, 'termine' FROM oeuvre WHERE id_oeuvre = :work_id
+            ON CONFLICT (id_utilisateur, id_oeuvre) DO UPDATE
+                SET statut = excluded.statut, date_maj = CURRENT_TIMESTAMP
+                WHERE suivi.statut IS NOT excluded.statut");
+        $request->execute(['user_id' => $userId, 'work_id' => $workId]);
+
+        return $request->rowCount() > 0 || $this->hasWatched($userId, $workId);
     }
 }
