@@ -77,23 +77,39 @@ class LibraryController
 
         $userId = $_SESSION['utilisateur_id'] ?? null;
         $isConnected = $userId !== null;
+        $hasWatched = $isConnected && $this->workRepository->hasWatched((int) $userId, $idWork);
         $userRating = null;
-        $csrfToken = null;
-        if ($isConnected) {
+        $userComment = null;
+        $csrfToken = $isConnected ? Csrf::token() : null;
+        if ($hasWatched) {
             $userRating = $this->reviewRepository->findUserRating((int) $userId, $idWork);
-            $csrfToken = Csrf::token();
+            $userComment = $this->reviewRepository->findUserComment((int) $userId, $idWork);
         }
 
         $avis = $this->reviewRepository->findByWorkId($idWork);
         $seasons = $work->isFilm() ? null : $this->workRepository->findSeasonsBySerieId($idWork);
-        $this->workView->displayWork($work, $isConnected, $seasons, $avis, $userRating, $csrfToken);
+        $this->workView->displayWork($work, $isConnected, $seasons, $avis, $userRating, $csrfToken, $userComment, $hasWatched);
+    }
+
+    public function markWatched(): void
+    {
+        $userId = $this->requireReviewUser();
+        $idWork = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant d’œuvre invalide.');
+
+        if (!$this->workRepository->markAsWatched($userId, $idWork)) {
+            http_response_code(404);
+            exit('Œuvre non trouvée.');
+        }
+
+        header('Location: index.php?module=library&route=work&id=' . $idWork . '#notation', true, 303);
     }
 
     public function rateWork(): void
     {
-        $userId = $this->requireRatingUser();
+        $userId = $this->requireReviewUser();
         $idWork = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant d’œuvre invalide.');
         $rating = $this->readRating();
+        $this->requireWatchedWork($userId, $idWork);
 
         if (!$this->reviewRepository->saveRating($userId, $idWork, $rating)) {
             http_response_code(404);
@@ -101,6 +117,40 @@ class LibraryController
         }
 
         header('Location: index.php?module=library&route=work&id=' . $idWork . '#notation', true, 303);
+    }
+
+    public function commentWork(): void
+    {
+        $userId = $this->requireReviewUser();
+        $idWork = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant d’œuvre invalide.');
+        $input = $_POST['commentaire'] ?? null;
+        $comment = is_string($input) ? preg_replace('/\A[\p{Z}\s]+|[\p{Z}\s]+\z/u', '', $input) : null;
+        if ($comment === null || $comment === '') {
+            http_response_code(422);
+            exit('Écris un commentaire avant de le publier.');
+        }
+
+        $this->requireWatchedWork($userId, $idWork);
+        if (!$this->reviewRepository->saveComment($userId, $idWork, $comment)) {
+            http_response_code(404);
+            exit('Œuvre non trouvée.');
+        }
+
+        header('Location: index.php?module=library&route=work&id=' . $idWork . '#avis', true, 303);
+    }
+
+    private function requireWatchedWork(int $userId, int $workId): void
+    {
+        if ($this->workRepository->hasWatched($userId, $workId)) {
+            return;
+        }
+        if ($this->workRepository->findById($workId) === null) {
+            http_response_code(404);
+            exit('Œuvre non trouvée.');
+        }
+
+        http_response_code(403);
+        exit('Indique que tu as terminé cette œuvre avant de donner ton avis.');
     }
 
     public function season(): void
@@ -126,7 +176,7 @@ class LibraryController
 
     public function rateSeason(): void
     {
-        $userId = $this->requireRatingUser();
+        $userId = $this->requireReviewUser();
         $seasonId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant de saison invalide.');
         $rating = $this->readRating();
 
@@ -140,7 +190,7 @@ class LibraryController
 
     public function rateEpisode(): void
     {
-        $userId = $this->requireRatingUser();
+        $userId = $this->requireReviewUser();
         $seasonId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant de saison invalide.');
         $episodeNumber = $this->readPositiveId($_POST['episode'] ?? null, 'Numéro d’épisode invalide.');
         $rating = $this->readRating();
@@ -153,12 +203,12 @@ class LibraryController
         $this->redirectToSeason($seasonId, 'episode-' . $episodeNumber);
     }
 
-    private function requireRatingUser(): int
+    private function requireReviewUser(): int
     {
         $userId = $_SESSION['utilisateur_id'] ?? null;
         if ($userId === null) {
             http_response_code(401);
-            exit('Connecte-toi pour enregistrer une note.');
+            exit('Connecte-toi pour donner ton avis.');
         }
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {

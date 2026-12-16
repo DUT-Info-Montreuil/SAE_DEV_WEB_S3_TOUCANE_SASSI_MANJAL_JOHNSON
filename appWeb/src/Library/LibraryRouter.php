@@ -23,6 +23,10 @@ class LibraryRouter
             $controller->work();
         } elseif ($route === 'rateWork') {
             $controller->rateWork();
+        } elseif ($route === 'commentWork') {
+            $controller->commentWork();
+        } elseif ($route === 'markWatched') {
+            $controller->markWatched();
         } elseif ($route === 'season') {
             $controller->season();
         } elseif ($route === 'rateSeason') {

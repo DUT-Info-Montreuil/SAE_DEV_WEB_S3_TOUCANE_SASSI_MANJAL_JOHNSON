@@ -48,7 +48,7 @@ class LibraryView
             'score' => 'Popularité globale (suivis + avis)',
             'suivis' => 'Plus suivies',
             'avis' => 'Plus commentées / notées',
-            'note' => 'Meilleures notes (min. 3 avis)',
+            'note' => 'Meilleures notes (min. 3 notes)',
         ];
         $this->renderPageStart('Classement - IML', 'ranking', $isConnected);
         ?>
