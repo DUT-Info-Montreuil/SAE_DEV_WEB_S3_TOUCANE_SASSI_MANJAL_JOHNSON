@@ -124,6 +124,17 @@ header {
     justify-content: center;
 }
 
+.form-select.choix-note {
+    color: var(--texte);
+    background-color: transparent;
+    border-color: rgba(236, 227, 211, 0.2);
+    cursor: pointer;
+}
+
+.form-select.choix-note:focus {
+    box-shadow: none;
+}
+
 /* ---------- Filtres ---------- */
 
 .barre-filtres {
@@ -163,7 +174,8 @@ header {
     cursor: not-allowed;
 }
 
-.barre-filtres .form-select option {
+.barre-filtres .form-select option,
+.form-select.choix-note option {
     color: var(--texte);
     background: var(--fond);
 }

@@ -95,7 +95,7 @@ class SeasonView
                 <input type="hidden" name="episode" value="<?= $episodeNumber ?>">
             <?php endif; ?>
             <label for="<?= e($selectId) ?>"<?= $isEpisode ? ' class="visually-hidden"' : '' ?>><?= e($label) ?></label>
-            <select class="form-select w-auto" id="<?= e($selectId) ?>" name="note" required>
+            <select class="form-select choix-note w-auto" id="<?= e($selectId) ?>" name="note" required>
                 <option value="" disabled<?= $rating === null ? ' selected' : '' ?>>Choisir une note</option>
                 <?php for ($stars = 0; $stars <= 5; $stars++): ?>
                     <option value="<?= $stars ?>"<?= $rating === $stars ? ' selected' : '' ?>><?= $stars ?> / 5</option>

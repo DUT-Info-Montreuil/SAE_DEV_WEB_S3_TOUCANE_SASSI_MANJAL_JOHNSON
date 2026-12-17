@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/Work.php';
@@ -28,6 +27,7 @@ class WorkView
         ?>
         <!doctype html>
         <html lang="fr">
+
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,11 +47,8 @@ class WorkView
 
                         <div class="oeuvre-affiche col-12 col-sm-5 col-lg-4">
                             <?php if ($work->getCoverUrl() !== null): ?>
-                                <img
-                                    class="img-fluid w-100"
-                                    src="<?= e($work->getCoverUrl()) ?>"
-                                    alt="Affiche de <?= e($work->getTitle()) ?>"
-                                >
+                                <img class="img-fluid w-100" src="<?= e($work->getCoverUrl()) ?>"
+                                    alt="Affiche de <?= e($work->getTitle()) ?>">
                             <?php else: ?>
                                 <span>Affiche de <?= e($work->getTitle()) ?></span>
                             <?php endif; ?>
@@ -65,7 +62,7 @@ class WorkView
                                 <?= $work->getReleaseDate() !== null
                                     ? e((string) $work->getReleaseDate())
                                     : 'Inconnue'
-                                ?>
+                                    ?>
                             </p>
 
                             <p>
@@ -94,7 +91,8 @@ class WorkView
                         <?php if ($hasWatched && $csrfToken !== null): ?>
                             <?php $reviewView->displayRatingForm((int) $work->getId(), $userRating, $csrfToken); ?>
                         <?php elseif ($csrfToken !== null): ?>
-                            <form class="mb-3" id="visionnage" action="index.php?module=library&amp;route=markWatched" method="post">
+                            <form class="mb-3" id="visionnage" action="index.php?module=library&amp;route=markWatched"
+                                method="post">
                                 <input type="hidden" name="id" value="<?= e((string) $work->getId()) ?>">
                                 <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                                 <button class="btn btn-action" type="submit">
@@ -102,7 +100,8 @@ class WorkView
                                 </button>
                             </form>
                         <?php elseif (!$estConnecte): ?>
-                            <p><a class="btn-nav" href="index.php?module=user&amp;route=signIn">Se connecter pour noter cette œuvre</a></p>
+                            <p><a class="btn-nav" href="index.php?module=user&amp;route=signIn">Se connecter pour noter cette
+                                    œuvre</a></p>
                         <?php endif; ?>
                     </section>
                     <?php if ($saisons !== null): ?>
@@ -110,10 +109,11 @@ class WorkView
                             <h2>Saisons</h2>
                             <?php foreach ($saisons as $season): ?>
                                 <p>
-                                    <a class="btn-nav text-decoration-underline" href="index.php?module=library&amp;route=season&amp;id=<?= e((string) $season->getId()) ?>">
+                                    <a class="btn-nav text-decoration-underline"
+                                        href="index.php?module=library&amp;route=season&amp;id=<?= e((string) $season->getId()) ?>">
                                         Saison <?= e((string) $season->getNumber()) ?>
                                     </a>
-                                    · Nombre d'épisodes <?= e((string) ($season->getNbEpisodes() ?? 'non renseigné')) ?>
+                                    Nombre d'épisodes <?= e((string) ($season->getNbEpisodes() ?? 'non renseigné')) ?>
                                 </p>
                             <?php endforeach; ?>
                         </section>
@@ -122,6 +122,7 @@ class WorkView
                 </section>
             </main>
         </body>
+
         </html>
         <?php
     }
