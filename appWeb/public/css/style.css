@@ -41,6 +41,9 @@ a {
 /* ---------- En-tête : le rideau rouge ---------- */
 
 header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
     padding: 1.1rem clamp(1rem, 4vw, 3rem);
     background: var(--rideau);
     border-bottom: 1px solid var(--ambre);
@@ -410,5 +413,133 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;
+    }
+}
+
+/* Catalogue et classement : lecture et espacement des affiches. */
+.page-catalogue {
+    font-size: 20px;
+}
+
+.page-catalogue .contenu-page {
+    max-width: none;
+    padding-inline: clamp(1rem, 2vw, 2.5rem);
+}
+
+.page-catalogue .grille-oeuvres {
+    --bs-gutter-x: 2rem;
+    --bs-gutter-y: 3rem;
+}
+
+.page-catalogue:not(.page-classement) .contenu-page {
+    padding-inline: clamp(1.5rem, 5vw, 6rem);
+}
+
+.page-catalogue .btn-nav,
+.page-catalogue .btn-action,
+.page-catalogue .form-select,
+.page-catalogue .carte-meta,
+.page-catalogue .carte-stats,
+.page-catalogue .carte-rang,
+.page-catalogue .sous-titre {
+    font-size: 20px;
+}
+
+.page-catalogue h1 {
+    font-size: clamp(2.25rem, 3.5vw, 3.5rem);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.page-catalogue .sous-titre {
+    margin: 0 0 2rem;
+}
+
+.page-catalogue .carte {
+    gap: 0.75rem;
+    height: 100%;
+}
+
+.page-catalogue .carte-titre {
+    font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.page-catalogue .carte-meta {
+    color: #82bdb0;
+}
+
+.filtres-repliables {
+    margin-bottom: 2rem;
+    border-bottom: var(--filet);
+}
+
+.filtres-repliables summary {
+    padding: 0.75rem 0;
+    color: var(--ambre);
+    cursor: pointer;
+}
+
+.filtres-repliables .barre-filtres {
+    padding-top: 1rem;
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
+.page-catalogue .barre-filtres .form-select {
+    max-width: 100%;
+    flex: 1 1 260px;
+}
+
+.page-catalogue :focus-visible {
+    outline: 2px solid var(--ambre);
+    outline-offset: 3px;
+}
+
+@media (max-width: 767.98px) {
+    .page-catalogue header {
+        padding: 0.5rem 1rem;
+        gap: 0.5rem !important;
+    }
+
+    .page-catalogue header > div {
+        gap: 0.5rem 1rem !important;
+    }
+
+    .page-catalogue .logo {
+        width: 100%;
+        font-size: 1.5rem;
+    }
+
+    .page-catalogue .contenu-page {
+        padding-top: 1rem;
+    }
+
+    .page-catalogue h1 {
+        font-size: 2rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .page-classement .sous-titre {
+        display: none;
+    }
+
+    .page-catalogue .barre-recherche .form-control {
+        font-size: 20px;
+    }
+
+    .page-catalogue .barre-recherche .btn-action {
+        padding-inline: 0.75rem;
+    }
+
+    .filtres-repliables {
+        margin-bottom: 1rem;
+    }
+
+    .page-catalogue .barre-filtres .form-select {
+        width: 100%;
+        flex-basis: 100%;
     }
 }
