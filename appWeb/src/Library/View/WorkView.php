@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/Work.php';

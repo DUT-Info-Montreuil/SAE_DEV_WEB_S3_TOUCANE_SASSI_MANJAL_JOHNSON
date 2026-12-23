@@ -3,15 +3,46 @@ require_once __DIR__ . '/../../Common/Database.php';
 
 class ReviewRepository extends Database
 {
-    public function findByWorkId(int $workId): array
+    public function findByWorkId(int $workId, ?int $userId = null): array
     {
-        $request = self::$pdo->prepare('SELECT a.note, a.commentaire, a.date_publication, u.pseudo
+        $request = self::$pdo->prepare('SELECT a.id_avis, a.note, a.commentaire, a.date_publication, u.pseudo,
+            EXISTS (SELECT 1 FROM signalement s
+                WHERE s.id_avis = a.id_avis AND s.id_auteur = :user_id) AS reported
             FROM avis a
             INNER JOIN utilisateur u ON u.id_utilisateur = a.id_utilisateur
             WHERE a.id_oeuvre = :work_id
             ORDER BY a.date_publication DESC');
-        $request->execute(['work_id' => $workId]);
+        $request->execute(['work_id' => $workId, 'user_id' => $userId]);
         return $request->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function reportComment(int $userId, int $reviewId, int $workId): bool
+    {
+        // Une seule instruction teste et insère pour éviter les doubles envois concurrents.
+        $request = self::$pdo->prepare("INSERT INTO signalement (motif, id_auteur, id_avis)
+            SELECT :reason, :user_id, a.id_avis FROM avis a
+            WHERE a.id_avis = :review_id AND a.id_oeuvre = :work_id
+                AND TRIM(COALESCE(a.commentaire, '')) <> ''
+                AND NOT EXISTS (SELECT 1 FROM signalement s
+                    WHERE s.id_avis = a.id_avis AND s.id_auteur = :user_id)");
+        $request->execute([
+            'reason' => 'Commentaire signalé par un utilisateur.',
+            'user_id' => $userId,
+            'review_id' => $reviewId,
+            'work_id' => $workId,
+        ]);
+
+        if ($request->rowCount() > 0) {
+            return true;
+        }
+
+        // Un signalement déjà enregistré est aussi un succès pour un nouvel envoi.
+        $request = self::$pdo->prepare("SELECT 1 FROM avis a
+            INNER JOIN signalement s ON s.id_avis = a.id_avis
+            WHERE a.id_avis = :review_id AND a.id_oeuvre = :work_id
+                AND TRIM(COALESCE(a.commentaire, '')) <> '' AND s.id_auteur = :user_id");
+        $request->execute(['review_id' => $reviewId, 'work_id' => $workId, 'user_id' => $userId]);
+        return $request->fetchColumn() !== false;
     }
 
     public function findUserRating(int $userId, int $workId): ?int
