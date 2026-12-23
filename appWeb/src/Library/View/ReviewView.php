@@ -95,6 +95,18 @@ class ReviewView
                             <small class="mt-2 d-block text-secondary">
                                 Publié le <?= e((string) $comment['date_publication']) ?>
                             </small>
+                            <?php if ($csrfToken !== null): ?>
+                                <?php if (!empty($comment['reported'])): ?>
+                                    <p class="mt-2 mb-0">Signalement enregistré</p>
+                                <?php else: ?>
+                                    <form class="mt-2" action="index.php?module=library&amp;route=reportComment" method="post">
+                                        <input type="hidden" name="id" value="<?= $workId ?>">
+                                        <input type="hidden" name="review_id" value="<?= e((string) $comment['id_avis']) ?>">
+                                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                        <button class="btn btn-action" type="submit" aria-label="Signaler le commentaire de <?= e($comment['pseudo']) ?>">Signaler</button>
+                                    </form>
+                                <?php endif; ?>
+                            <?php endif; ?>
                         </div>
                     <?php endforeach; ?>
                 </div>

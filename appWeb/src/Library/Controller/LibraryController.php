@@ -86,7 +86,7 @@ class LibraryController
             $userComment = $this->reviewRepository->findUserComment((int) $userId, $idWork);
         }
 
-        $avis = $this->reviewRepository->findByWorkId($idWork);
+        $avis = $this->reviewRepository->findByWorkId($idWork, $isConnected ? (int) $userId : null);
         $seasons = $work->isFilm() ? null : $this->workRepository->findSeasonsBySerieId($idWork);
         $this->workView->displayWork($work, $isConnected, $seasons, $avis, $userRating, $csrfToken, $userComment, $hasWatched);
     }
@@ -137,6 +137,21 @@ class LibraryController
         }
 
         header('Location: index.php?module=library&route=work&id=' . $idWork . '#avis', true, 303);
+    }
+
+    public function reportComment(): void
+    {
+        // Réutilise les contrôles de session, de méthode POST et de jeton CSRF.
+        $userId = $this->requireReviewUser();
+        $workId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant d’œuvre invalide.');
+        $reviewId = $this->readPositiveId($_POST['review_id'] ?? null, 'Identifiant de commentaire invalide.');
+
+        if (!$this->reviewRepository->reportComment($userId, $reviewId, $workId)) {
+            http_response_code(404);
+            exit('Commentaire non trouvé pour cette œuvre.');
+        }
+
+        header('Location: index.php?module=library&route=work&id=' . $workId . '#avis', true, 303);
     }
 
     private function requireWatchedWork(int $userId, int $workId): void
