@@ -135,7 +135,9 @@ class WorkRepository extends Database
                 WHERE o.id_oeuvre = :id');
         $requete->execute(['id' => $id]);
         $line = $requete->fetch();
-        if ($line === false) { return null; }
+        if ($line === false) {
+            return null;
+        }
         return $line['type_oeuvre'] === 'film' ? Film::fromLigne($line) : Series::fromLigne($line);
     }
 
@@ -144,11 +146,9 @@ class WorkRepository extends Database
         $oeuvre = $this->findById($idSerie);
         if ($oeuvre === null) {
             throw new InvalidArgumentException("La série avec l'ID $idSerie n'existe pas.");
-        }
-        else if ($oeuvre->isFilm()) {
+        } else if ($oeuvre->isFilm()) {
             throw new InvalidArgumentException("L'id de cette oeuvre corespond a un film");
-        }
-        else {
+        } else {
             $requete = self::$pdo->prepare('SELECT s.num_saison, s.id_saison AS id, s.nombre_episodes
                 FROM saison s
                 WHERE s.id_oeuvre = :idSerie
@@ -201,5 +201,52 @@ class WorkRepository extends Database
         $request->execute(['user_id' => $userId, 'work_id' => $workId]);
 
         return $request->rowCount() > 0 || $this->hasWatched($userId, $workId);
+    }
+
+    public function resumeSeries(int $userId, int $workId): bool
+    {
+        $request = self::$pdo->prepare("UPDATE suivi
+            SET statut = 'en_cours', date_maj = CURRENT_TIMESTAMP
+            WHERE id_utilisateur = :user_id AND id_oeuvre = :work_id
+                AND EXISTS (SELECT 1 FROM oeuvre o WHERE o.id_oeuvre = suivi.id_oeuvre AND o.type = 'serie')");
+        $request->execute(['user_id' => $userId, 'work_id' => $workId]);
+        return $request->rowCount() > 0;
+    }
+
+    public function findProgress(int $userId, int $workId): ?array
+    {
+        $request = self::$pdo->prepare('SELECT statut, derniere_saison_vue, dernier_episode_vu
+            FROM suivi WHERE id_utilisateur = :user_id AND id_oeuvre = :work_id');
+        $request->execute(['user_id' => $userId, 'work_id' => $workId]);
+        $progress = $request->fetch();
+        return $progress === false ? null : $progress;
+    }
+
+    public function saveProgress(int $userId, int $workId, int $seasonNumber, int $episodeNumber): bool
+    {
+        if ($seasonNumber < 0 || $episodeNumber < 1) {
+            return false;
+        }
+
+        // Vérifier les conditions au moment de la modification évite un décalage entre lecture et écriture.
+        $request = self::$pdo->prepare("UPDATE suivi
+            SET derniere_saison_vue = :season_number,
+                dernier_episode_vu = :episode_number,
+                date_maj = CURRENT_TIMESTAMP
+            WHERE id_utilisateur = :user_id AND id_oeuvre = :work_id AND statut = 'en_cours'
+                AND EXISTS (
+                    SELECT 1 FROM saison s
+                    INNER JOIN oeuvre o ON o.id_oeuvre = s.id_oeuvre
+                    WHERE s.id_oeuvre = suivi.id_oeuvre AND o.type = 'serie'
+                        AND s.num_saison = :season_number
+                        AND s.nombre_episodes >= :episode_number
+                )");
+        $request->bindValue(':season_number', $seasonNumber, PDO::PARAM_INT);
+        $request->bindValue(':episode_number', $episodeNumber, PDO::PARAM_INT);
+        $request->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $request->bindValue(':work_id', $workId, PDO::PARAM_INT);
+        $request->execute();
+
+        return $request->rowCount() > 0;
     }
 }

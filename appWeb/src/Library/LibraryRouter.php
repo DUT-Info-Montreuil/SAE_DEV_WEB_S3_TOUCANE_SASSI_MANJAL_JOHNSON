@@ -35,6 +35,10 @@ class LibraryRouter
             $controller->rateSeason();
         } elseif ($route === 'rateEpisode') {
             $controller->rateEpisode();
+        } elseif ($route === 'resumeSeries') {
+            $controller->resumeSeries();
+        } elseif ($route === 'saveProgress') {
+            $controller->saveProgress();
         } else {
             http_response_code(404);
             die('Route inconnue dans catalogue');

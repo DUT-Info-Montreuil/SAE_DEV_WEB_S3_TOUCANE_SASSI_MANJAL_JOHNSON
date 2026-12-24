@@ -21,7 +21,8 @@ class WorkView
         ?int $userRating = null,
         ?string $csrfToken = null,
         ?string $userComment = null,
-        bool $hasWatched = false
+        bool $hasWatched = false,
+        ?array $progress = null
     ): void {
         $reviewView = new ReviewView();
         ?>
@@ -83,6 +84,56 @@ class WorkView
                                 <strong>Synopsis :</strong>
                                 <?= e($work->getSynopsis() ?: 'Aucun synopsis disponible') ?>
                             </p>
+                            <?php if (!$work->isFilm() && $progress !== null && $csrfToken !== null): ?>
+                                <section id="progression" class="mt-4 pt-3 border-top" aria-labelledby="titre-progression">
+                                    <h2 id="titre-progression" class="h4">Ma progression</h2>
+                                    <?php if ($progress['dernier_episode_vu'] !== null): ?>
+                                        <p>Dernier épisode vu — saison <?= e((string) $progress['derniere_saison_vue']) ?>,
+                                            épisode <?= e((string) $progress['dernier_episode_vu']) ?></p>
+                                    <?php else: ?>
+                                        <p>Progression non renseignée.</p>
+                                    <?php endif; ?>
+                                    <?php if ($progress['statut'] === 'en_cours'): ?>
+                                        <form class="formulaire-compte" method="post" action="index.php?module=library&amp;route=saveProgress">
+                                            <input type="hidden" name="id" value="<?= e((string) $work->getId()) ?>">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                            <div class="row g-3 mb-3">
+                                                <div class="col-12 col-sm-6">
+                                                    <label class="form-label" for="progress-season">Saison</label>
+                                                    <select class="form-select choix-note" id="progress-season" name="season" required>
+                                                        <option value="">Choisir une saison</option>
+                                                        <?php foreach ($saisons ?? [] as $season): ?>
+                                                            <option value="<?= e((string) $season->getNumber()) ?>"
+                                                                <?= $progress['derniere_saison_vue'] !== null && (int) $progress['derniere_saison_vue'] === $season->getNumber() ? 'selected' : '' ?>
+                                                                <?= ($season->getNbEpisodes() ?? 0) < 1 ? 'disabled' : '' ?>>
+                                                                Saison <?= e((string) $season->getNumber()) ?>
+                                                                (<?= e((string) ($season->getNbEpisodes() ?? '?')) ?> épisodes)
+                                                            </option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                </div>
+                                                <div class="col-12 col-sm-6">
+                                                    <label class="form-label" for="progress-episode">Dernier épisode vu</label>
+                                                    <input class="form-control" id="progress-episode" type="number" name="episode" min="1"
+                                                        value="<?= e((string) ($progress['dernier_episode_vu'] ?? '')) ?>" required>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-action" type="submit">Enregistrer ma progression</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <p>Cette série est actuellement
+                                            <?= e(['a_voir' => 'à voir', 'termine' => 'terminée', 'abandonne' => 'abandonnée'][$progress['statut']] ?? $progress['statut']) ?>.
+                                        </p>
+                                        <form method="post" action="index.php?module=library&amp;route=resumeSeries">
+                                            <input type="hidden" name="id" value="<?= e((string) $work->getId()) ?>">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                            <button class="btn btn-action" type="submit">
+                                                <?= $progress['statut'] === 'a_voir' ? 'Commencer cette série' : 'Reprendre cette série' ?>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                </section>
+                            <?php endif; ?>
                         </div>
                     </section>
                     <section class="mt-4" id="notes" aria-labelledby="titre-notes">

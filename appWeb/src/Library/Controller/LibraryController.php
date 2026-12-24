@@ -51,13 +51,23 @@ class LibraryController
         foreach (['q', 'genre', 'type', 'note', 'annee', 'tri'] as $nom) {
             $filters[$nom] = is_string($_GET[$nom] ?? null) ? trim($_GET[$nom]) : '';
         }
-        if (!in_array($filters['type'], ['film', 'serie'], true)) { $filters['type'] = ''; }
-        if (!in_array($filters['note'], ['sans_note', '0', '1', '2', '3', '4', '5'], true)) { $filters['note'] = ''; }
-        if (!in_array($filters['tri'], $allowedSorts, true)) { $filters['tri'] = $defaultSort; }
+        if (!in_array($filters['type'], ['film', 'serie'], true)) {
+            $filters['type'] = '';
+        }
+        if (!in_array($filters['note'], ['sans_note', '0', '1', '2', '3', '4', '5'], true)) {
+            $filters['note'] = '';
+        }
+        if (!in_array($filters['tri'], $allowedSorts, true)) {
+            $filters['tri'] = $defaultSort;
+        }
         $genres = $this->workRepository->findGenres();
         $years = $this->workRepository->findyears();
-        if (!in_array($filters['genre'], array_map('strval', array_column($genres, 'id_genre')), true)) { $filters['genre'] = ''; }
-        if (!in_array($filters['annee'], array_map('strval', $years), true)) { $filters['annee'] = ''; }
+        if (!in_array($filters['genre'], array_map('strval', array_column($genres, 'id_genre')), true)) {
+            $filters['genre'] = '';
+        }
+        if (!in_array($filters['annee'], array_map('strval', $years), true)) {
+            $filters['annee'] = '';
+        }
         return [$filters, $genres, $years];
     }
 
@@ -88,7 +98,9 @@ class LibraryController
 
         $avis = $this->reviewRepository->findByWorkId($idWork, $isConnected ? (int) $userId : null);
         $seasons = $work->isFilm() ? null : $this->workRepository->findSeasonsBySerieId($idWork);
-        $this->workView->displayWork($work, $isConnected, $seasons, $avis, $userRating, $csrfToken, $userComment, $hasWatched);
+        $progress = $isConnected && !$work->isFilm()
+            ? $this->workRepository->findProgress((int) $userId, $idWork) : null;
+        $this->workView->displayWork($work, $isConnected, $seasons, $avis, $userRating, $csrfToken, $userComment, $hasWatched, $progress);
     }
 
     public function markWatched(): void
@@ -267,5 +279,35 @@ class LibraryController
         $page = filter_var($_POST['page'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
         header('Location: index.php?module=library&route=season&id=' . $seasonId . '&page=' . $page . '#' . $anchor, true, 303);
     }
+
+    public function resumeSeries(): void
+    {
+        $userId = $this->requireReviewUser();
+        $workId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant de série invalide.');
+        if (!$this->workRepository->resumeSeries($userId, $workId)) {
+            http_response_code(404);
+            exit('Série absente de ta bibliothèque.');
+        }
+        header('Location: index.php?module=library&route=work&id=' . $workId . '#progression', true, 303);
+    }
+
+    public function saveProgress(): void
+    {
+        $userId = $this->requireReviewUser();
+        $workId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant de série invalide.');
+        $episodeNumber = $this->readPositiveId($_POST['episode'] ?? null, 'Numéro d’épisode invalide.');
+        $seasonNumber = filter_var($_POST['season'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        if ($seasonNumber === false) {
+            http_response_code(422);
+            exit('Numéro de saison invalide.');
+        }
+        $saved = $this->workRepository->saveProgress($userId, $workId, $seasonNumber, $episodeNumber);
+        if ($saved === false) {
+            http_response_code(422);
+            exit('Impossible d’enregistrer cette progression.');
+        }
+        header('Location: index.php?module=library&route=work&id=' . $workId . '#progression', true, 303);
+    }
+
 }
 
