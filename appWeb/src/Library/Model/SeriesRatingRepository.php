@@ -32,15 +32,16 @@ class SeriesRatingRepository extends Database
 
     public function findEpisodes(int $seasonId, ?int $userId, int $episodeCount): array
     {
-        $request = self::$pdo->prepare('SELECT e.num_episode AS number, e.titre AS title, n.note_episode AS rating
+        $request = self::$pdo->prepare('SELECT e.num_episode AS number, e.titre AS title, n.note_episode AS rating, v.id_episode IS NOT NULL AS watched
             FROM episode e
             LEFT JOIN note_episode n ON n.id_episode = e.id_episode AND n.id_utilisateur = :user_id
+            LEFT JOIN visionnage v ON v.id_episode = e.id_episode AND v.id_utilisateur = :user_id
             WHERE e.id_saison = :season_id');
         $request->execute(['user_id' => $userId, 'season_id' => $seasonId]);
         $episodes = array_column($request->fetchAll(), null, 'number');
 
         for ($number = 1; $number <= $episodeCount; $number++) {
-            $episodes[$number] ??= ['number' => $number, 'title' => null, 'rating' => null];
+            $episodes[$number] ??= ['number' => $number, 'title' => null, 'rating' => null, 'watched' => false];
         }
 
         ksort($episodes, SORT_NUMERIC);
@@ -110,4 +111,88 @@ class SeriesRatingRepository extends Database
             throw $exception;
         }
     }
+
+    public function hasWatchedEpisode(int $userId, int $episodeId): bool
+    {
+        // Préparer la requête.
+        // Fournir les paramètres.
+        // Lire le résultat.
+        // Renvoyer un booléen.
+
+
+        $request = self::$pdo->prepare("SELECT 1 FROM visionnage where id_utilisateur = :user_id AND id_episode = :episode_id");
+        $request->execute([
+            "user_id" => $userId,
+            "episode_id" => $episodeId
+        ]);
+        $result = $request->fetchColumn();
+        return $result !== false;
+    }
+
+    public function setEpisodeWatched(int $userId, int $seasonId, int $episodeNumber, bool $watched): bool
+    {
+        if ($episodeNumber < 1) {
+            return false;
+        }
+        self::$pdo->beginTransaction();
+
+        try {
+            $season = $this->findSeason($seasonId);
+            if ($season === null || $season['episode_count'] === null || $episodeNumber > (int) $season['episode_count']) {
+                self::$pdo->rollBack();
+                return false;
+            }
+            // Un épisode affiché peut ne pas encore exister dans le catalogue.
+            if ($watched) {
+                $request = self::$pdo->prepare(
+                    'INSERT INTO episode (id_saison, num_episode)
+                 VALUES (:season_id, :episode_number)
+                 ON CONFLICT (id_saison, num_episode) DO NOTHING'
+                );
+
+                $request->bindValue(':season_id', $seasonId, PDO::PARAM_INT);
+                $request->bindValue(':episode_number', $episodeNumber, PDO::PARAM_INT);
+                $request->execute();
+            }
+
+            $request = self::$pdo->prepare("SELECT id_episode from episode WHERE id_saison = :saison_id AND num_episode = :episode_number");
+            $request->execute([
+                "episode_number" => $episodeNumber,
+                "saison_id" => $seasonId
+            ]);
+
+            $episodeId = $request->fetchColumn();
+            if ($episodeId === false) {
+                self::$pdo->commit();
+                return true;
+            }
+
+            if ($watched) {
+                $sql = 'INSERT INTO visionnage (id_utilisateur, id_episode)
+                    VALUES (:user_id, :episode_id)
+                    ON CONFLICT (id_utilisateur, id_episode) DO NOTHING';
+            } else {
+                $sql = 'DELETE FROM visionnage
+                    WHERE id_utilisateur = :user_id
+                      AND id_episode = :episode_id';
+            }
+
+            $request = self::$pdo->prepare($sql);
+            $request->bindValue(':user_id', $userId, PDO::PARAM_INT);
+            $request->bindValue(':episode_id', (int) $episodeId, PDO::PARAM_INT);
+            $request->execute();
+            self::$pdo->commit();
+            return true;
+
+
+
+        } catch (Throwable $exception) {
+            if (self::$pdo->inTransaction()) {
+                self::$pdo->rollBack();
+            }
+            throw $exception;
+
+        }
+    }
+
 }

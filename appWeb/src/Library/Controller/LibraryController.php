@@ -309,5 +309,41 @@ class LibraryController
         header('Location: index.php?module=library&route=work&id=' . $workId . '#progression', true, 303);
     }
 
+    public function setEpisodeWatched(): void
+    {
+        $userId = $this->requireReviewUser();
+
+        $seasonId = $this->readPositiveId(
+            $_POST['id'] ?? null,
+            'Identifiant de saison invalide.'
+        );
+
+        $episodeNumber = $this->readPositiveId(
+            $_POST['episode'] ?? null,
+            'Numéro d’épisode invalide.'
+        );
+
+        $watchedInput = $_POST['watched'] ?? null;
+
+        if (!in_array($watchedInput, ['0', '1'], true)) {
+            http_response_code(422);
+            exit('État de visionnage invalide.');
+        }
+
+        $watched = $watchedInput === '1';
+        $saved = $this->seriesRatingRepository->setEpisodeWatched($userId, $seasonId, $episodeNumber, $watched);
+        if ($saved === false) {
+            http_response_code(422);
+            exit('Impossible de modifier le visionnage de cet épisode.');
+        }
+        header('Content-Type: application/json; charset=utf-8');
+
+        echo json_encode([
+            'success' => true,
+            'watched' => $watched,
+        ]);
+
+    }
+
 }
 

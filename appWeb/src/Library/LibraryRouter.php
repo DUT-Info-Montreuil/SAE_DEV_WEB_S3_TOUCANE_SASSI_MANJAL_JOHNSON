@@ -39,6 +39,8 @@ class LibraryRouter
             $controller->resumeSeries();
         } elseif ($route === 'saveProgress') {
             $controller->saveProgress();
+        } elseif ($route === 'setEpisodeWatched') {
+            $controller->setEpisodeWatched();
         } else {
             http_response_code(404);
             die('Route inconnue dans catalogue');

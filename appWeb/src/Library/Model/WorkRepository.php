@@ -149,8 +149,18 @@ class WorkRepository extends Database
         } else if ($oeuvre->isFilm()) {
             throw new InvalidArgumentException("L'id de cette oeuvre corespond a un film");
         } else {
-            $requete = self::$pdo->prepare('SELECT s.num_saison, s.id_saison AS id, s.nombre_episodes
+            // Une ancienne base peut ne pas encore contenir les notes de saison.
+            $hasSeasonRatings = self::$pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'note_saison'")->fetchColumn() !== false;
+            $ratingColumns = $hasSeasonRatings
+                ? 'n.note_moyenne, COALESCE(n.nombre_notes, 0) AS nombre_notes'
+                : 'NULL AS note_moyenne, 0 AS nombre_notes';
+            $ratingJoin = $hasSeasonRatings
+                ? 'LEFT JOIN (SELECT id_saison, AVG(note_saison) AS note_moyenne, COUNT(note_saison) AS nombre_notes
+                    FROM note_saison GROUP BY id_saison) n ON n.id_saison = s.id_saison'
+                : '';
+            $requete = self::$pdo->prepare('SELECT s.num_saison, s.id_saison AS id, s.nombre_episodes, ' . $ratingColumns . '
                 FROM saison s
+                ' . $ratingJoin . '
                 WHERE s.id_oeuvre = :idSerie
                 ORDER BY s.num_saison');
             $requete->execute(['idSerie' => $idSerie]);

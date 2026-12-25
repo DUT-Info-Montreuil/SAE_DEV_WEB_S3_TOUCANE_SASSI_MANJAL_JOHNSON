@@ -56,7 +56,7 @@ class ReviewView
     {
         $comments = array_filter($avis, static fn(array $review): bool => trim($review['commentaire'] ?? '') !== '');
         ?>
-        <section class="avis mt-5" id="avis">
+        <section class="avis" id="avis">
             <h2>Avis publics</h2>
 
             <?php if ($hasWatched && $csrfToken !== null): ?>
@@ -90,9 +90,9 @@ class ReviewView
                                 <strong class="fs-5"><?= e($comment['pseudo']) ?></strong>
                             </div>
 
-                            <p class="mb-0 fs-6 text-break"><?= nl2br(e($comment['commentaire'])) ?></p>
+                            <p class="mb-0 text-break"><?= nl2br(e($comment['commentaire'])) ?></p>
 
-                            <small class="mt-2 d-block text-secondary">
+                            <small class="mt-2 d-block">
                                 Publié le <?= e((string) $comment['date_publication']) ?>
                             </small>
                             <?php if ($csrfToken !== null): ?>
