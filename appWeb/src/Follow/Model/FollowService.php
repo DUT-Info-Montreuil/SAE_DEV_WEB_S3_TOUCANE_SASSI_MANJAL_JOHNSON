@@ -3,8 +3,8 @@
 require_once __DIR__ . '/../../Common/Database.php';
 require_once __DIR__ . '/FollowRepository.php';
 require_once __DIR__ . '/../../User/Model/UserRepository.php';
-require_once __DIR__ . '/../../Notification/NotificationRepository.php';
-require_once __DIR__ . '/../../Notification/NotificationFollow.php';
+require_once __DIR__ . '/../../Notification/Model/NotificationRepository.php';
+require_once __DIR__ . '/../../Notification/Model/NotificationFollow.php';
 
 class FollowService extends Database {
 	private FollowRepository $followRepository;

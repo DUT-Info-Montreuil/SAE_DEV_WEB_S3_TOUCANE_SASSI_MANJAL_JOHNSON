@@ -4,6 +4,7 @@
     require_once __DIR__ . '/../src/Library/LibraryRouter.php';
     require_once __DIR__ . '/../src/User/UserRouter.php';
     require_once __DIR__ . '/../src/Follow/FollowRouter.php';
+    require_once __DIR__ . '/../src/Notification/NotificationRouter.php';
 
     // Une ancienne session peut référencer un compte absent de la base SQLite.
     if (isset($_SESSION['utilisateur_id'])) {
@@ -26,9 +27,16 @@
     } elseif ($module === 'follow') {
         $router = new FollowRouter();
         $router->router(); 
+    } elseif ($module === 'follow') {
+        $router = new FollowRouter();
+        $router->router();
+
+    } elseif ($module === 'notification') {
+        $router = new NotificationRouter();
+        $router->router();
     } else {
         http_response_code(404);
         die('Module inconnu');
-    }
+    } 
 
 

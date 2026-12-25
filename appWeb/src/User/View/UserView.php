@@ -4,16 +4,19 @@ require_once __DIR__ . '/../Model/User.php';
 require_once __DIR__ . '/PersonalUserLibrary.php';
 require_once __DIR__ . '/EditProfileUser.php';
 require_once __DIR__ . '/../../Common/HeaderView.php';
+require_once __DIR__ . '/FollowListUser.php';
 
 class UserView
 {
     private EditProfileUser $editProfileUser;
     private PersonalUserLibrary $personalLibrary;
+    private FollowListUser $followListUser;
 
     public function __construct()
     {
         $this->personalLibrary = new PersonalUserLibrary();
         $this->editProfileUser = new EditProfileUser();
+        $this->followListUser = new FollowListUser();
     }
 
     public function displayRegistration(array $valeurs, array $errors, string $csrfToken): void
@@ -26,8 +29,7 @@ class UserView
         require __DIR__ . '/SignInUser.php';
     }
 
-    public function displayProfile(User $user, string $csrfToken, array $values, array $errors, array $works = []): void
-    {
+    public function displayProfile(User $user, string $csrfToken, array $values, array $errors, array $works = [], array $followers = [], array $following = []): void {
         ?>
         <!doctype html>
         <html lang="fr">
@@ -52,6 +54,7 @@ class UserView
                     <p><strong>Pseudo :</strong> <?= e($user->getPseudo()) ?></p>
                     <p><strong>Adresse e-mail :</strong> <?= e($user->getEmail()) ?></p>
                 </section>
+                <?php $this->followListUser->display($followers, $following); ?>
                 <div class="d-flex align-items-center gap-3 mt-4">
                     <form action="index.php?module=user&amp;route=signOut" method="post" class="m-0">
                         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">

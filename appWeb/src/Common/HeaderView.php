@@ -22,7 +22,9 @@ class HeaderView
                 </a>
             </div>
             <div class="d-flex align-items-center flex-wrap gap-3 gap-lg-4">
-                <a href="#" class="btn-nav">Notifications</a>
+                <a href="index.php?module=notification&amp;route=index" class="btn-nav <?= $activeRoute === 'notification' ? 'actif' : '' ?>">
+                    Notifications
+                </a>
 
                 <?php if ($isConnected): ?>
                     <a href="index.php?module=user&route=profile" class="btn-nav <?= $activeRoute === 'profile' ? 'actif' : '' ?>">

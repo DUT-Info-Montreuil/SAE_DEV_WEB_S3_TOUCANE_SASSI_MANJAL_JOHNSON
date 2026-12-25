@@ -96,6 +96,10 @@ class FollowController {
             $_SESSION['follow_message'] = 'Une erreur est survenue.';
         }
 
-        header('Location: index.php?module=user&route=profile', true, 303);
+        if ($action === 'send') {
+            header('Location: index.php?module=user&route=publicProfile&id=' . $otherId, true, 303);
+        } else {
+            header('Location: index.php?module=notification&route=index', true, 303);
+        }
 	}
 }

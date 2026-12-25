@@ -1,7 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Notification.php';
-require_once __DIR__ . '/../User/Model/User.php';
+require_once __DIR__ . '/../../User/Model/User.php';
 
 class NotificationFollow extends Notification {
 

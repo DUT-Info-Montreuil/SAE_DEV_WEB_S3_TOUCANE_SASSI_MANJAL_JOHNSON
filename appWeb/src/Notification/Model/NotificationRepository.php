@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../Common/Database.php';
+require_once __DIR__ . '/../../Common/Database.php';
 require_once __DIR__ . '/Notification.php';
 require_once __DIR__ . '/NotificationFollow.php';
 
@@ -52,12 +52,7 @@ class NotificationRepository extends Database {
 
 		$pdo = self::getPdo();
 
-		$requete = $pdo->prepare(
-			'UPDATE notification
-			SET est_lue = 1
-			WHERE id_notification = :id
-			AND id_utilisateur = :userId'
-		);
+		$requete = $pdo->prepare('UPDATE notification SET est_lue = 1 WHERE id_notification = :id AND id_utilisateur = :userId');
 
 		$requete->execute([
 			':id' => $notificationId,
@@ -65,5 +60,22 @@ class NotificationRepository extends Database {
 		]);
 
 		return $requete->rowCount() > 0;
+	}
+
+	public function getPendingFollowNotifications(int $userId): array {
+		$pdo = $this->getPDO();
+
+		$requete = $pdo->prepare("SELECT * FROM notification JOIN abonnement ON notification.id_expediteur = abonnement.id_suiveur AND notification.id_utilisateur = abonnement.id_suivi WHERE notification.id_utilisateur = :id AND notification.type = 'abonnement' AND abonnement.statut = 'en_attente' ORDER BY notification.date_envoi DESC");
+
+		$requete->execute([
+			':id' => $userId
+		]);
+
+		$resultats = $requete->fetchAll(PDO::FETCH_ASSOC);
+
+		return array_map(
+			fn($ligne) => NotificationFollow::fromLigne($ligne),
+			$resultats
+		);
 	}
 }	

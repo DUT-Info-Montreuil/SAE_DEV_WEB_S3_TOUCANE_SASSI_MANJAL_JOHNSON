@@ -80,7 +80,12 @@ class UserController
         $workRepository = new WorkRepository();
         $works = $workRepository->findUserFollowingWorkByUserId((int) $user->getId());
 
-        $this->userView->displayProfile($user, $csrfToken, $values, $errors, $works);
+        $followRepository = new FollowRepository();
+
+        $followers = $followRepository->getFollowersList($user->getId());
+        $following = $followRepository->getFollowingList($user->getId());
+
+        $this->userView->displayProfile($user, $csrfToken, $values, $errors, $works, $followers, $following);
     }
 
     public function registration(): void
