@@ -5,17 +5,20 @@ require_once __DIR__ . '/../Model/User.php';
 class PersonalUserLibrary
 {
     /**
-     * Affiche la section "Bibliothèque personnelle"
+     * Affiche la bibliothèque personnelle.
+     *
      * @param User $user
      * @param array $works
      */
-    public function display(User $user, array $works): void
+    public function display(User $user, array $works, string $csrfToken): void
     {
         ?>
         <section class="mt-5 mb-5">
-            <h2 class="text-white">Bonjour <?= e($user->getPseudo()) ?></h2>
+            <h2 class="text-white">
+                Bonjour <?= e($user->getPseudo()) ?>
+            </h2>
 
-            <!-- Filtres (visuels pour le moment) -->
+            <!-- Filtres visuels pour le moment. -->
             <div class="d-flex flex-wrap gap-2 mb-3">
                 <button class="btn btn-action">Tous</button>
                 <button class="btn btn-action">À voir</button>
@@ -23,43 +26,42 @@ class PersonalUserLibrary
                 <button class="btn btn-action">Terminé</button>
                 <button class="btn btn-action">Abandonné</button>
             </div>
+
             <div class="barre-recherche d-flex gap-2 gap-sm-3 mb-3">
-                <input class="form-control" type="text" name="q" aria-label="Rechercher dans ma liste" placeholder="Rechercher dans ma liste">
-                <button type="submit" class="btn btn-action">Rechercher</button>
+                <input class="form-control" type="text" name="q" aria-label="Rechercher dans ma liste"
+                    placeholder="Rechercher dans ma liste">
+                <button type="submit" class="btn btn-action">
+                    Rechercher
+                </button>
             </div>
 
-            <!-- Liste des œuvres suivies -->
-            <div class="d-flex flex-column gap-3">
-                <?php if (empty($works)): ?>
-                    <p class="text-white">Votre bibliothèque est vide pour le moment. <a href="index.php?module=library&route=index" class="text-info">Découvrez le catalogue</a>.</p>
-                <?php endif; ?>
-
-                <?php foreach ($works as $work): ?>
-                    <div class="card bg-dark border-secondary text-white">
-                        <div class="card-body d-flex flex-row align-items-center gap-3">
-                            <div class="flex-shrink-0" style="width: 60px; height: 90px; overflow: hidden; border-radius: 4px;">
+            <?php if ($works === []): ?>
+                <p class="text-white">
+                    Votre bibliothèque est vide pour le moment.
+                    <a href="index.php?module=library&amp;route=index" class="text-info">
+                        Découvrez le catalogue
+                    </a>.
+                </p>
+            <?php else: ?>
+                <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 gx-3 gx-md-4 gy-4">
+                    <?php foreach ($works as $work): ?>
+                        <div class="col">
+                            <a class="carte-affiche d-flex align-items-center justify-content-center" href="index.php?module=library&amp;route=work&amp;id=<?= e((string) $work->getId()) ?>">
                                 <?php if ($work->getCoverUrl()): ?>
-                                    <img src="<?= e($work->getCoverUrl()) ?>" alt="Affiche" class="w-100 h-100 object-fit-cover">
+                                    <img src="<?= e($work->getCoverUrl()) ?>" alt="Affiche de <?= e($work->getTitle()) ?>" loading="lazy">
                                 <?php else: ?>
-                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary text-white small">Affiche</div>
+                                    <span class="text-center text-break px-2" title="<?= e($work->getTitle()) ?>">
+                                        Affiche indisponible
+                                        <span class="visually-hidden">
+                                            pour <?= e($work->getTitle()) ?>
+                                        </span>
+                                    </span>
                                 <?php endif; ?>
-                            </div>
-
-                            <!-- Infos -->
-                            <div class="flex-grow-1">
-                                <h3 class="h6 mb-1 fw-bold"><?= e($work->getTitle()) ?></h3>
-                                <p class="text-light small mb-0">
-                                    <?= e($work->getType()) ?> ·
-                                    <?= $work->getReleaseDate() ? e((string)$work->getReleaseDate()) : 'Date inconnue' ?>
-                                </p>
-                                <div class="progress mt-2 bg-secondary" style="height: 6px;">
-                                    <div class="progress-bar bg-light" role="progressbar" style="width: 50%;"></div>
-                                </div>
-                            </div>
+                            </a>
                         </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
         </section>
         <?php
     }

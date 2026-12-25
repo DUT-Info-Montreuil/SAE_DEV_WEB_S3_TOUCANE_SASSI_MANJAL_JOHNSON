@@ -48,7 +48,7 @@ class LibraryView
             'score' => 'Popularité globale (suivis + avis)',
             'suivis' => 'Plus suivies',
             'avis' => 'Plus commentées / notées',
-            'note' => 'Meilleures notes (min. 3 avis)',
+            'note' => 'Meilleures notes (min. 3 notes)',
         ];
         $this->renderPageStart('Classement - IML', 'ranking', $isConnected);
         ?>
@@ -62,7 +62,10 @@ class LibraryView
                     <input class="form-control" type="text" name="q" aria-label="Filtrer par titre" placeholder="Filtrer par titre" value="<?= e($filters['q']) ?>">
                     <button type="submit" class="btn btn-action">Filtrer</button>
                 </div>
-                <?php $this->renderFilterControls($filters, $genres, $years, $criteres, 'ranking', true); ?>
+                <details class="filtres-repliables">
+                    <summary>Filtres et tri</summary>
+                    <?php $this->renderFilterControls($filters, $genres, $years, $criteres, 'ranking', true); ?>
+                </details>
             </form>
             <?php $this->renderWorkGrid($works, true); ?>
         </main>
@@ -82,7 +85,7 @@ class LibraryView
             <title><?= e($title) ?></title>
             <?php require __DIR__ . '/../../Common/Styles.php'; ?>
         </head>
-        <body>
+        <body class="page-catalogue<?= $activeRoute === 'ranking' ? ' page-classement' : '' ?>">
         <header class="d-flex align-items-center justify-content-between flex-wrap gap-3">
             <div class="d-flex align-items-center flex-wrap gap-3 gap-lg-4">
                 <a href="index.php?module=library&route=index" class="logo">In the Mood for Log</a>
@@ -137,7 +140,7 @@ class LibraryView
             <?php if ($withLimit): ?>
                 <select class="form-select" name="limite" aria-label="Nombre d'œuvres">
                     <?php foreach (['10' => 'Top 10', '20' => 'Top 20', '50' => 'Top 50', '100' => 'Top 100'] as $valeur => $libelle): ?>
-                        <option value="<?= e($valeur) ?>" <?= ($filters['limite'] ?? '50') === $valeur ? 'selected' : '' ?>><?= e($libelle) ?></option>
+                        <option value="<?= e((string) $valeur) ?>" <?= ($filters['limite'] ?? '50') === (string) $valeur ? 'selected' : '' ?>><?= e($libelle) ?></option>
                     <?php endforeach; ?>
                 </select>
             <?php endif; ?>
@@ -153,7 +156,7 @@ class LibraryView
     private function renderWorkGrid(array $works, bool $showRank): void
     {
         ?>
-        <section class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 gx-3 gx-md-4 gy-4">
+        <section class="grille-oeuvres row row-cols-1 row-cols-md-2 row-cols-lg-4 gx-4 gy-5" aria-label="Œuvres">
             <?php if ($works === []): ?>
                 <p class="w-100 grille-vide">Aucun résultat pour cette recherche.</p>
             <?php endif; ?>
@@ -165,18 +168,18 @@ class LibraryView
                                 <span class="carte-rang">#<?= e((string) ($index + 1)) ?></span>
                             <?php endif; ?>
                             <?php if ($work->getCoverUrl() !== null): ?>
-                                <img src="<?= e($work->getCoverUrl()) ?>" alt="Affiche de <?= e($work->getTitle()) ?>">
+                                <img src="<?= e($work->getCoverUrl()) ?>" alt="Affiche de <?= e($work->getTitle()) ?>" loading="lazy" decoding="async">
                             <?php else: ?>
                                 <span>Affiche de <?= e($work->getTitle()) ?></span>
                             <?php endif; ?>
                         </div>
                         <h2 class="carte-titre">
                             <?= e($work->getTitle()) ?>
-                            <?php if ($work->getReleaseDate() !== null): ?>
-                                <?= e((string) $work->getReleaseDate()) ?>
-                            <?php endif; ?>
                         </h2>
                         <p class="carte-meta">
+                            <?php if ($work->getReleaseDate() !== null): ?>
+                                <?= e((string) $work->getReleaseDate()) ?> ·
+                            <?php endif; ?>
                             <?= $work->getAverageRating() === null ? 'Pas encore noté' : '★ ' . e(number_format($work->getAverageRating(), 1, ',', '')) . '/5' ?> · <?= e($work->getType()) ?>
                         </p>
                         <?php if ($showRank): ?>

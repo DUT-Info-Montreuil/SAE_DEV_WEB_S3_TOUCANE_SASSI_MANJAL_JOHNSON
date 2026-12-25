@@ -41,10 +41,10 @@ class UserView
 
         <body>
 
-        <?php
-        $header = new HeaderView();
-        $header->display(true, 'profile');
-        ?>
+            <?php
+            $header = new HeaderView();
+            $header->display(true, 'profile');
+            ?>
 
             <main class="container-fluid contenu-page">
                 <h1>Mon Profil</h1>
@@ -67,11 +67,12 @@ class UserView
                 <?php else: ?>
                     <!-- Sinon, on affiche la bibliothèque personnelle -->
                     <section class="mt-5 mb-5">
-                        <?php $this->personalLibrary->display($user, $works); ?>
+                        <?php $this->personalLibrary->display($user, $works, $csrfToken); ?>
                     </section>
                 <?php endif; ?>
             </main>
         </body>
+
         </html>
         <?php
     }

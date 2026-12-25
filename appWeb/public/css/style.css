@@ -41,6 +41,9 @@ a {
 /* ---------- En-tête : le rideau rouge ---------- */
 
 header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
     padding: 1.1rem clamp(1rem, 4vw, 3rem);
     background: var(--rideau);
     border-bottom: 1px solid var(--ambre);
@@ -124,6 +127,17 @@ header {
     justify-content: center;
 }
 
+.form-select.choix-note {
+    color: var(--texte);
+    background-color: transparent;
+    border-color: rgba(236, 227, 211, 0.2);
+    cursor: pointer;
+}
+
+.form-select.choix-note:focus {
+    box-shadow: none;
+}
+
 /* ---------- Filtres ---------- */
 
 .barre-filtres {
@@ -163,7 +177,8 @@ header {
     cursor: not-allowed;
 }
 
-.barre-filtres .form-select option {
+.barre-filtres .form-select option,
+.form-select.choix-note option {
     color: var(--texte);
     background: var(--fond);
 }
@@ -172,6 +187,7 @@ header {
 
 a:focus-visible,
 .btn-action:focus-visible,
+.btn-check:focus-visible + .btn-action,
 .form-select:focus-visible {
     outline: 2px solid var(--jade);
     outline-offset: 3px;
@@ -381,7 +397,7 @@ h1 {
 }
 
 .review-rating {
-    color: var(--rideau);
+    color: var(--ambre);
     font-weight: bold;
     font-size: 1.1rem;
 }
@@ -397,5 +413,395 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;
+    }
+}
+
+/* Catalogue et classement : lecture et espacement des affiches. */
+.page-catalogue {
+    font-size: 20px;
+}
+
+.page-catalogue .contenu-page {
+    max-width: none;
+    padding-inline: clamp(1rem, 2vw, 2.5rem);
+}
+
+.page-catalogue .grille-oeuvres {
+    --bs-gutter-x: 2rem;
+    --bs-gutter-y: 3rem;
+}
+
+.page-catalogue:not(.page-classement) .contenu-page {
+    padding-inline: clamp(1.5rem, 5vw, 6rem);
+}
+
+.page-catalogue .btn-nav,
+.page-catalogue .btn-action,
+.page-catalogue .form-select,
+.page-catalogue .carte-meta,
+.page-catalogue .carte-stats,
+.page-catalogue .carte-rang,
+.page-catalogue .sous-titre {
+    font-size: 20px;
+}
+
+.page-catalogue h1 {
+    font-size: clamp(2.25rem, 3.5vw, 3.5rem);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.page-catalogue .sous-titre {
+    margin: 0 0 2rem;
+}
+
+.page-catalogue .carte {
+    gap: 0.75rem;
+    height: 100%;
+}
+
+.page-catalogue .carte-titre {
+    font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.page-catalogue .carte-meta {
+    color: #82bdb0;
+}
+
+.filtres-repliables {
+    margin-bottom: 2rem;
+    border-bottom: var(--filet);
+}
+
+.filtres-repliables summary {
+    padding: 0.75rem 0;
+    color: var(--ambre);
+    cursor: pointer;
+}
+
+.filtres-repliables .barre-filtres {
+    padding-top: 1rem;
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
+.page-catalogue .barre-filtres .form-select {
+    max-width: 100%;
+    flex: 1 1 260px;
+}
+
+.page-catalogue :focus-visible {
+    outline: 2px solid var(--ambre);
+    outline-offset: 3px;
+}
+
+@media (max-width: 767.98px) {
+    .page-catalogue header {
+        padding: 0.5rem 1rem;
+        gap: 0.5rem !important;
+    }
+
+    .page-catalogue header > div {
+        gap: 0.5rem 1rem !important;
+    }
+
+    .page-catalogue .logo {
+        width: 100%;
+        font-size: 1.5rem;
+    }
+
+    .page-catalogue .contenu-page {
+        padding-top: 1rem;
+    }
+
+    .page-catalogue h1 {
+        font-size: 2rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .page-classement .sous-titre {
+        display: none;
+    }
+
+    .page-catalogue .barre-recherche .form-control {
+        font-size: 20px;
+    }
+
+    .page-catalogue .barre-recherche .btn-action {
+        padding-inline: 0.75rem;
+    }
+
+    .filtres-repliables {
+        margin-bottom: 1rem;
+    }
+
+    .page-catalogue .barre-filtres .form-select {
+        width: 100%;
+        flex-basis: 100%;
+    }
+}
+
+/* Fiches de films et de séries */
+.fiche-oeuvre .contenu-page {
+    max-width: 1440px;
+    padding-inline: clamp(1rem, 4vw, 4rem);
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+    --texte-doux: #c6b8ad;
+}
+
+.oeuvre-details {
+    display: grid;
+    grid-template-columns: clamp(15rem, 25vw, 22rem) minmax(0, 1fr);
+    gap: 1.25rem clamp(2rem, 4vw, 4rem);
+    align-items: start;
+    align-content: start;
+    grid-template-rows: auto auto 1fr;
+}
+
+.oeuvre-affiche {
+    grid-row: 1 / 4;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 2 / 3;
+    background: #241015;
+    color: var(--texte-doux);
+    text-align: center;
+    border-radius: 0.6rem;
+    overflow: hidden;
+    box-shadow: 0 10px 28px #0005;
+}
+
+.oeuvre-affiche img {
+    height: 100%;
+    object-fit: cover;
+}
+
+.oeuvre-entete h1 {
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    line-height: 1.12;
+    margin-bottom: 0.8rem;
+    text-wrap: balance;
+}
+
+.oeuvre-meta, .oeuvre-liens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.oeuvre-meta {
+    color: var(--texte-doux);
+    gap: 0.25rem 1rem;
+}
+
+.oeuvre-meta li + li::before {
+    content: "·";
+    margin-right: 1rem;
+    color: var(--ambre);
+}
+
+.oeuvre-liens {
+    gap: 0 1.75rem;
+    border-block: var(--filet);
+    margin-bottom: 1.5rem;
+}
+
+.oeuvre-liens a {
+    padding-block: 0.75rem;
+    color: var(--ambre);
+}
+
+.oeuvre-liens a:hover, .saison-carte:hover .saison-ouvrir {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+.page-oeuvre h2 {
+    margin-bottom: 0.8rem;
+    font-size: 1.45rem;
+    font-weight: 600;
+}
+
+.oeuvre-synopsis, .avis .review-card p {
+    max-width: 75ch;
+    line-height: 1.65;
+    margin-bottom: 0;
+}
+
+.page-oeuvre :is(#notes, #progression) {
+    border-top: var(--filet);
+    padding-top: 1.25rem;
+}
+
+.page-oeuvre #progression {
+    margin-top: 1.5rem;
+}
+
+.page-oeuvre [id] {
+    scroll-margin-top: 10rem;
+}
+
+.page-oeuvre :is(.btn-action, .btn-nav, .form-control, .form-select, .form-label, legend, small) {
+    font-size: 1.125rem;
+}
+
+.page-oeuvre .btn-action, .page-oeuvre .form-select {
+    min-height: 44px;
+    border-radius: 0.4rem;
+}
+
+.page-oeuvre :focus-visible, .page-oeuvre .btn-check:focus-visible + label {
+    outline: 2px solid var(--ambre);
+    outline-offset: 3px;
+}
+
+.page-oeuvre .formulaire-compte {
+    max-width: 42rem;
+}
+
+.progression-champs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.progression-champs :is(.form-control, .form-select) {
+    height: 3rem;
+    padding-block: 0.5rem;
+    border: 1px solid #bfa96780;
+    border-radius: 0.4rem;
+}
+
+.page-oeuvre .review-card, .saison-carte {
+    background: #1d0e12;
+    border: var(--filet);
+    border-radius: 0.75rem;
+}
+
+.page-oeuvre small, .saison-description p, .saison-sans-note {
+    color: var(--texte-doux);
+}
+
+.page-oeuvre .review-card form .btn-action {
+    border-color: transparent;
+    padding-inline: 0.5rem;
+    text-decoration: underline;
+}
+
+.page-oeuvre .saisons-liste, .page-oeuvre .avis {
+    max-width: 1040px;
+    margin: clamp(2rem, 5vw, 4rem) auto 0;
+}
+
+.page-oeuvre :is(.saisons-liste, .avis) > h2 {
+    color: var(--ambre);
+    font: 600 2rem/1.2 var(--serif);
+    margin-bottom: 1.25rem;
+}
+
+.saison-carte {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.875rem 1.25rem;
+}
+
+.saison-carte:hover {
+    background: #291219;
+    border-color: var(--ambre);
+}
+
+.saison-miniature {
+    width: 3rem;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 0.25rem;
+}
+
+.saison-description {
+    flex: 1;
+    min-width: 0;
+}
+
+.saison-description h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1.3rem;
+}
+
+.saison-description p {
+    margin: 0;
+}
+
+.saison-moyenne {
+    display: grid;
+    text-align: right;
+}
+
+.saison-score, .saison-ouvrir {
+    color: var(--ambre);
+}
+
+@media (max-width: 767.98px) {
+    .oeuvre-details {
+        grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+        grid-template-rows: auto;
+        gap: 1.25rem 1rem;
+    }
+
+    .oeuvre-affiche {
+        grid-row: 1;
+    }
+
+    .oeuvre-entete h1 {
+        font-size: clamp(1.65rem, 6vw, 2.5rem);
+    }
+
+    .oeuvre-info, .oeuvre-details #notes {
+        grid-column: 1 / -1;
+    }
+
+    .oeuvre-meta, .oeuvre-liens {
+        column-gap: 0.875rem;
+    }
+
+    .oeuvre-meta li + li::before, .saison-miniature {
+        display: none;
+    }
+
+    .saison-carte {
+        gap: 0.5rem;
+        padding: 0.875rem;
+    }
+
+    .saison-moyenne {
+        max-width: 42%;
+    }
+
+    .fiche-oeuvre header {
+        padding: 0.625rem 1rem;
+        gap: 0.5rem 1rem !important;
+        justify-content: flex-start !important;
+    }
+
+    .fiche-oeuvre header > div {
+        display: contents !important;
+    }
+
+    .fiche-oeuvre .logo {
+        flex-basis: 100%;
+        font-size: 1.5rem;
+    }
+
+    .page-oeuvre [id] {
+        scroll-margin-top: 14rem;
     }
 }

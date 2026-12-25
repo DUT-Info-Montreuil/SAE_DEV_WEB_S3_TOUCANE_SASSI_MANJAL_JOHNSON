@@ -54,7 +54,7 @@ class WorkRepository extends Database
                     n.note_moyenne, COALESCE(n.nb_avis, 0) AS nb_avis,
                     COALESCE(s.nb_suivis, 0) AS nb_suivis
                 FROM oeuvre o
-                LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne, count(*) AS nb_avis FROM avis GROUP BY id_oeuvre) n
+                LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne, count(*) AS nb_avis, count(note) AS nb_notes FROM avis GROUP BY id_oeuvre) n
                     ON n.id_oeuvre = o.id_oeuvre
                 LEFT JOIN (SELECT id_oeuvre, count(*) AS nb_suivis FROM suivi GROUP BY id_oeuvre) s
                     ON s.id_oeuvre = o.id_oeuvre';
@@ -65,7 +65,7 @@ class WorkRepository extends Database
             'score' => '(COALESCE(s.nb_suivis, 0) + COALESCE(n.nb_avis, 0) * 2) DESC, COALESCE(n.note_moyenne, 0) DESC',
             'suivis' => 'COALESCE(s.nb_suivis, 0) DESC, COALESCE(n.note_moyenne, 0) DESC',
             'avis' => 'COALESCE(n.nb_avis, 0) DESC, COALESCE(n.note_moyenne, 0) DESC',
-            'note' => '(COALESCE(n.nb_avis, 0) >= 3) DESC, COALESCE(n.note_moyenne, 0) DESC, COALESCE(n.nb_avis, 0) DESC',
+            'note' => '(COALESCE(n.nb_notes, 0) >= 3) DESC, COALESCE(n.note_moyenne, 0) DESC, COALESCE(n.nb_notes, 0) DESC',
         ];
         $sql .= ' ORDER BY ' . ($criteres[$filters['tri'] ?? 'score'] ?? $criteres['score']) . ', o.id_oeuvre LIMIT :limite';
 
@@ -85,12 +85,12 @@ class WorkRepository extends Database
         $terme = trim($filters['q'] ?? '');
         $conditions = [];
         if ($terme !== '') {
-            self::$pdo->CreateFunction(
-                'multiplex_minuscules',
-                static fn(string $texte): string => mb_strtolower($texte, 'UTF-8'),
-                1,
-                PDO\Sqlite::DETERMINISTIC
-            );
+            $lowercase = static fn(string $text): string => mb_strtolower($text, 'UTF-8');
+            if (self::$pdo instanceof PDO\Sqlite) {
+                self::$pdo->createFunction('multiplex_minuscules', $lowercase, 1, PDO\Sqlite::DETERMINISTIC);
+            } else {
+                self::$pdo->sqliteCreateFunction('multiplex_minuscules', $lowercase, 1, PDO::SQLITE_DETERMINISTIC);
+            }
             $conditions[] = 'instr(multiplex_minuscules(o.titre), :recherche) > 0';
             $parameters['recherche'] = mb_strtolower($terme, 'UTF-8');
         }
@@ -135,7 +135,9 @@ class WorkRepository extends Database
                 WHERE o.id_oeuvre = :id');
         $requete->execute(['id' => $id]);
         $line = $requete->fetch();
-        if ($line === false) { return null; }
+        if ($line === false) {
+            return null;
+        }
         return $line['type_oeuvre'] === 'film' ? Film::fromLigne($line) : Series::fromLigne($line);
     }
 
@@ -144,13 +146,21 @@ class WorkRepository extends Database
         $oeuvre = $this->findById($idSerie);
         if ($oeuvre === null) {
             throw new InvalidArgumentException("La série avec l'ID $idSerie n'existe pas.");
-        }
-        else if ($oeuvre->isFilm()) {
+        } else if ($oeuvre->isFilm()) {
             throw new InvalidArgumentException("L'id de cette oeuvre corespond a un film");
-        }
-        else {
-            $requete = self::$pdo->prepare('SELECT s.num_saison, s.id_saison AS id, s.nombre_episodes
+        } else {
+            // Une ancienne base peut ne pas encore contenir les notes de saison.
+            $hasSeasonRatings = self::$pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'note_saison'")->fetchColumn() !== false;
+            $ratingColumns = $hasSeasonRatings
+                ? 'n.note_moyenne, COALESCE(n.nombre_notes, 0) AS nombre_notes'
+                : 'NULL AS note_moyenne, 0 AS nombre_notes';
+            $ratingJoin = $hasSeasonRatings
+                ? 'LEFT JOIN (SELECT id_saison, AVG(note_saison) AS note_moyenne, COUNT(note_saison) AS nombre_notes
+                    FROM note_saison GROUP BY id_saison) n ON n.id_saison = s.id_saison'
+                : '';
+            $requete = self::$pdo->prepare('SELECT s.num_saison, s.id_saison AS id, s.nombre_episodes, ' . $ratingColumns . '
                 FROM saison s
+                ' . $ratingJoin . '
                 WHERE s.id_oeuvre = :idSerie
                 ORDER BY s.num_saison');
             $requete->execute(['idSerie' => $idSerie]);
@@ -182,21 +192,71 @@ class WorkRepository extends Database
             ? Film::fromLigne($ligne) : Series::fromLigne($ligne), $request->fetchAll());
     }
 
-    /**
-     * Récupère tous les avis public pour une œuvre donnée
-     * @return array
-     */
-    public function findAvisByOeuvreId(int $idOeuvre): array
+    public function hasWatched(int $userId, int $workId): bool
     {
-        $sql = 'SELECT a.note, a.commentaire, a.date_publication, u.pseudo
-                FROM avis a
-                INNER JOIN utilisateur u ON u.id_utilisateur = a.id_utilisateur
-                WHERE a.id_oeuvre = :id_oeuvre
-                ORDER BY a.date_publication DESC';
+        $request = self::$pdo->prepare("SELECT 1 FROM suivi
+            WHERE id_utilisateur = :user_id AND id_oeuvre = :work_id AND statut = 'termine'");
+        $request->execute(['user_id' => $userId, 'work_id' => $workId]);
 
-        $request = self::$pdo->prepare($sql);
-        $request->execute(['id_oeuvre' => $idOeuvre]);
+        return $request->fetchColumn() !== false;
+    }
 
-        return $request->fetchAll(PDO::FETCH_ASSOC);
+    public function markAsWatched(int $userId, int $workId): bool
+    {
+        $request = self::$pdo->prepare("INSERT INTO suivi (id_utilisateur, id_oeuvre, statut)
+            SELECT :user_id, id_oeuvre, 'termine' FROM oeuvre WHERE id_oeuvre = :work_id
+            ON CONFLICT (id_utilisateur, id_oeuvre) DO UPDATE
+                SET statut = excluded.statut, date_maj = CURRENT_TIMESTAMP
+                WHERE suivi.statut IS NOT excluded.statut");
+        $request->execute(['user_id' => $userId, 'work_id' => $workId]);
+
+        return $request->rowCount() > 0 || $this->hasWatched($userId, $workId);
+    }
+
+    public function resumeSeries(int $userId, int $workId): bool
+    {
+        $request = self::$pdo->prepare("UPDATE suivi
+            SET statut = 'en_cours', date_maj = CURRENT_TIMESTAMP
+            WHERE id_utilisateur = :user_id AND id_oeuvre = :work_id
+                AND EXISTS (SELECT 1 FROM oeuvre o WHERE o.id_oeuvre = suivi.id_oeuvre AND o.type = 'serie')");
+        $request->execute(['user_id' => $userId, 'work_id' => $workId]);
+        return $request->rowCount() > 0;
+    }
+
+    public function findProgress(int $userId, int $workId): ?array
+    {
+        $request = self::$pdo->prepare('SELECT statut, derniere_saison_vue, dernier_episode_vu
+            FROM suivi WHERE id_utilisateur = :user_id AND id_oeuvre = :work_id');
+        $request->execute(['user_id' => $userId, 'work_id' => $workId]);
+        $progress = $request->fetch();
+        return $progress === false ? null : $progress;
+    }
+
+    public function saveProgress(int $userId, int $workId, int $seasonNumber, int $episodeNumber): bool
+    {
+        if ($seasonNumber < 0 || $episodeNumber < 1) {
+            return false;
+        }
+
+        // Vérifier les conditions au moment de la modification évite un décalage entre lecture et écriture.
+        $request = self::$pdo->prepare("UPDATE suivi
+            SET derniere_saison_vue = :season_number,
+                dernier_episode_vu = :episode_number,
+                date_maj = CURRENT_TIMESTAMP
+            WHERE id_utilisateur = :user_id AND id_oeuvre = :work_id AND statut = 'en_cours'
+                AND EXISTS (
+                    SELECT 1 FROM saison s
+                    INNER JOIN oeuvre o ON o.id_oeuvre = s.id_oeuvre
+                    WHERE s.id_oeuvre = suivi.id_oeuvre AND o.type = 'serie'
+                        AND s.num_saison = :season_number
+                        AND s.nombre_episodes >= :episode_number
+                )");
+        $request->bindValue(':season_number', $seasonNumber, PDO::PARAM_INT);
+        $request->bindValue(':episode_number', $episodeNumber, PDO::PARAM_INT);
+        $request->bindValue(':user_id', $userId, PDO::PARAM_INT);
+        $request->bindValue(':work_id', $workId, PDO::PARAM_INT);
+        $request->execute();
+
+        return $request->rowCount() > 0;
     }
 }
