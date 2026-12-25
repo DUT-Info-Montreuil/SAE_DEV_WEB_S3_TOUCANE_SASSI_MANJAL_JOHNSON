@@ -19,6 +19,8 @@ class UserRouter
             $controller->myLibrary();
         } elseif ($route === 'signOut' || $route === 'deconnexion') {
             $controller->signOut();
+        } elseif ($route === 'publicProfile') {
+            $controller->publicProfile();
         } else {
             http_response_code(404);
             die('Route inconnue dans utilisateur');

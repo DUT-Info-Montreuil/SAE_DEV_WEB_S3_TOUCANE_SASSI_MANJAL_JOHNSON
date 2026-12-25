@@ -76,4 +76,8 @@ class UserView
         </html>
         <?php
     }
+
+    public function displayPublicProfile(User $user, int $followers, int $following, ?Follow $follow, ?int $connectedId, string $csrfToken): void {
+        require __DIR__ . '/PublicProfileUser.php';
+    }
 }

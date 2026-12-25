@@ -14,8 +14,10 @@ class Database
             if (!is_file($fichier)) {
                 throw new RuntimeException('Initialiser SQLite : php scripts/initialiser-sqlite.php');
             }
-            $dsn = 'sqlite:' . $fichier;
-            self::$pdo = class_exists(PDO\Sqlite::class) ? new PDO\Sqlite($dsn) : new PDO($dsn);
+        $dsn = 'sqlite:' . $fichier;
+            self::$pdo = class_exists(PDO\Sqlite::class)
+                ? new PDO\Sqlite($dsn)
+                : new PDO($dsn);
         }
         self::$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         self::$pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);

@@ -21,7 +21,11 @@ class Follow {
 	}
 
 	public function getDateSuivi(): string {
-		return $this->$dateSuivi;
+		return $this->dateSuivi;
+	}
+
+	public function getStatut(): string {
+		return $this->statut;
 	}
 
 	public static function fromLigne(array $line): self {

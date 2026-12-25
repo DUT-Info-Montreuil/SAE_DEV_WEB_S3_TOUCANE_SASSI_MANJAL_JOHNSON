@@ -3,6 +3,7 @@ require_once __DIR__ . '/../../Common/Csrf.php';
 require_once __DIR__ . '/../../Library/Model/WorkRepository.php';
 require_once __DIR__ . '/../Model/UserRepository.php';
 require_once __DIR__ . '/../View/UserView.php';
+require_once __DIR__ . '/../../Follow/Model/FollowRepository.php';
 
 class UserController
 {
@@ -255,5 +256,63 @@ class UserController
         session_destroy();
 
         header('Location: index.php?module=library&route=index', true, 303);
+    }
+
+    public function publicProfile(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $id = filter_var(
+            $_GET['id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        if ($id === false) {
+            http_response_code(400);
+            return;
+        }
+
+        $user = $this->userRepository->findById($id);
+
+        if ($user === null || $user->profilPrivate() || $user->isSuspended()) {
+            http_response_code(404);
+            return;
+        }
+
+        $connectedId = isset($_SESSION['utilisateur_id'])
+            ? (int) $_SESSION['utilisateur_id']
+            : null;
+
+        if ($connectedId === $id) {
+            header('Location: index.php?module=user&route=profile', true, 303);
+            return;
+        }
+
+        if (!isset($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        $followRepository = new FollowRepository();
+
+        $followers = $followRepository->getFollowers($id);
+        $following = $followRepository->getFollowing($id);
+
+        $follow = null;
+
+        if ($connectedId !== null) {
+            $follow = $followRepository->findById($connectedId, $id);
+        }
+
+        $this->userView->displayPublicProfile(
+            $user,
+            count($followers),
+            count($following),
+            $follow,
+            $connectedId,
+            $_SESSION['csrf_token']
+        );
     }
 }
