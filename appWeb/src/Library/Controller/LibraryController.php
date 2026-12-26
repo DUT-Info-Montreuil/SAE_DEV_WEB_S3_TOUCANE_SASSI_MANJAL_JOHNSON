@@ -265,21 +265,25 @@ class LibraryController
         }
 
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' ||
-            !isset($_POST['csrf_token']) ||
-            !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            header('Allow: POST');
+            http_response_code(405);
+            exit('Méthode non autorisée.');
+        }
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
             http_response_code(403);
-            die('Jeton CSRF invalide ou méthode non autorisée.');
+            exit('Jeton CSRF invalide.');
         }
 
-        $workId = filter_var($_POST['id_oeuvre'] ?? null, FILTER_VALIDATE_INT);
+        $workId = $this->readPositiveId($_POST['id_oeuvre'] ?? null, 'Identifiant d’œuvre invalide.');
         $statut = is_string($_POST['statut'] ?? null) ? trim($_POST['statut']) : 'a_voir';
-
-        if ($workId !== false) {
-            $userId = (int) $_SESSION['utilisateur_id'];
-
-            $this->workRepository->addToLibrary($userId, $workId, $statut);
+        if (!in_array($statut, ['a_voir', 'en_cours', 'termine', 'abandonne'], true)) {
+            $statut = 'a_voir';
         }
+
+        $userId = (int) $_SESSION['utilisateur_id'];
+        $this->workRepository->addToLibrary($userId, $workId, $statut);
 
         header('Location: index.php?module=library&route=work&id=' . $workId, true, 303);
         exit;

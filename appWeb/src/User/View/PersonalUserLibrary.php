@@ -18,7 +18,7 @@ class PersonalUserLibrary
                 Bonjour <?= e($user->getPseudo()) ?>
             </h2>
 
-            <!-- Filtres (visuels pour le moment) -->
+
             <div class="d-flex flex-wrap gap-2 mb-3">
                 <a href="index.php?module=user&route=profile" class="btn btn-action <?= !isset($_GET['statut']) ? 'actif' : '' ?>">Tous</a>
                 <a href="index.php?module=user&route=profile&statut=a_voir" class="btn btn-action <?= ($_GET['statut'] ?? '') === 'a_voir' ? 'actif' : '' ?>">À voir</a>
