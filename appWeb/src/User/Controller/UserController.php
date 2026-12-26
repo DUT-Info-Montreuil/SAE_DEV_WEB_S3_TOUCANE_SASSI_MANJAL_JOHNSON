@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../Common/Csrf.php';
 require_once __DIR__ . '/../../Library/Model/WorkRepository.php';
 require_once __DIR__ . '/../Model/UserRepository.php';
 require_once __DIR__ . '/../View/UserView.php';
@@ -35,17 +36,14 @@ class UserController
             return;
         }
 
-        if (!isset($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
+        $csrfToken = Csrf::token();
 
         $values = ['pseudo' => $user->getPseudo(), 'email' => $user->getEmail(), 'bio' => $user->getBio()];
         $errors = [];
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $values = $this->readAccountValues();
-            $csrfToken = $_POST['csrf_token'] ?? null;
-            if (!is_string($csrfToken) || !hash_equals($_SESSION['csrf_token'], $csrfToken)) {
+            if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
                 http_response_code(403);
                 $errors[] = 'Le formulaire a expiré. Merci de réessayer.';
             } else {
@@ -84,7 +82,7 @@ class UserController
 
         $works = $workRepository->findUserFollowingWorkByUserId((int) $user->getId(), $statutFilter);
 
-        $this->userView->displayProfile($user, $_SESSION['csrf_token'], $values, $errors, $works);
+        $this->userView->displayProfile($user, $csrfToken, $values, $errors, $works);
     }
 
     public function registration(): void
@@ -96,15 +94,12 @@ class UserController
             header('Location: index.php?module=user&route=profile', true, 303);
             return;
         }
-        if (!isset($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
+        $csrfToken = Csrf::token();
         $valeurs = ['pseudo' => '', 'email' => '', 'bio' => ''];
         $erreurs = [];
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $valeurs = $this->readAccountValues();
-            $jeton = $_POST['csrf_token'] ?? null;
-            if (!is_string($jeton) || !hash_equals($_SESSION['csrf_token'], $jeton)) {
+            if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
                 http_response_code(403);
                 $erreurs[] = 'Le formulaire a expiré. Merci de réessayer.';
             } else {
@@ -144,7 +139,7 @@ class UserController
                 }
             }
         }
-        $this->userView->displayRegistration($valeurs, $erreurs, $_SESSION['csrf_token']);
+        $this->userView->displayRegistration($valeurs, $erreurs, $csrfToken);
     }
 
     private function readAccountValues(): array
@@ -184,18 +179,14 @@ class UserController
             header('Location: index.php?module=user&route=profile', true, 303);
             return;
         }
-        if (!isset($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
+        $csrfToken = Csrf::token();
 
         $valeurs = ['email' => ''];
         $erreurs = [];
 
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $valeurs['email'] = is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
-            $jeton = $_POST['csrf_token'] ?? null;
-
-            if (!is_string($jeton) || !hash_equals($_SESSION['csrf_token'], $jeton)) {
+            if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
                 http_response_code(403);
                 $erreurs[] = 'Le formulaire a expiré. Merci de réessayer.';
             } else {
@@ -230,7 +221,7 @@ class UserController
             }
         }
 
-        $this->userView->displaySignIn($valeurs, $erreurs, $_SESSION['csrf_token']);
+        $this->userView->displaySignIn($valeurs, $erreurs, $csrfToken);
     }
 
     public function signOut(): void
@@ -245,8 +236,7 @@ class UserController
             exit('Méthode non autorisée.');
         }
 
-        $jeton = $_POST['csrf_token'] ?? null;
-        if (!is_string($jeton) || !isset($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $jeton)) {
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
             http_response_code(403);
             exit('Jeton CSRF invalide.');
         }

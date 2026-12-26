@@ -1,16 +1,24 @@
 <?php
+require_once __DIR__ . '/../../Common/Csrf.php';
+require_once __DIR__ . '/../Model/ReviewRepository.php';
+require_once __DIR__ . '/../Model/SeriesRatingRepository.php';
 require_once __DIR__ . '/../Model/WorkRepository.php';
 require_once __DIR__ . '/../View/LibraryView.php';
+require_once __DIR__ . '/../View/SeasonView.php';
+require_once __DIR__ . '/../View/WorkView.php';
 
 class LibraryController
 {
-    private WorkRepository $workRepository;
-    private LibraryView $libraryView;
+    private const EPISODES_PER_PAGE = 25;
 
-    public function __construct(WorkRepository $workRepository, LibraryView $libraryView)
-    {
-        $this->workRepository = $workRepository;
-        $this->libraryView = $libraryView;
+    public function __construct(
+        private WorkRepository $workRepository,
+        private ReviewRepository $reviewRepository,
+        private LibraryView $libraryView,
+        private WorkView $workView,
+        private SeriesRatingRepository $seriesRatingRepository,
+        private SeasonView $seasonView
+    ) {
     }
 
     public function index(): void
@@ -43,13 +51,23 @@ class LibraryController
         foreach (['q', 'genre', 'type', 'note', 'annee', 'tri'] as $nom) {
             $filters[$nom] = is_string($_GET[$nom] ?? null) ? trim($_GET[$nom]) : '';
         }
-        if (!in_array($filters['type'], ['film', 'serie'], true)) { $filters['type'] = ''; }
-        if (!in_array($filters['note'], ['sans_note', '0', '1', '2', '3', '4', '5'], true)) { $filters['note'] = ''; }
-        if (!in_array($filters['tri'], $allowedSorts, true)) { $filters['tri'] = $defaultSort; }
+        if (!in_array($filters['type'], ['film', 'serie'], true)) {
+            $filters['type'] = '';
+        }
+        if (!in_array($filters['note'], ['sans_note', '0', '1', '2', '3', '4', '5'], true)) {
+            $filters['note'] = '';
+        }
+        if (!in_array($filters['tri'], $allowedSorts, true)) {
+            $filters['tri'] = $defaultSort;
+        }
         $genres = $this->workRepository->findGenres();
         $years = $this->workRepository->findyears();
-        if (!in_array($filters['genre'], array_map('strval', array_column($genres, 'id_genre')), true)) { $filters['genre'] = ''; }
-        if (!in_array($filters['annee'], array_map('strval', $years), true)) { $filters['annee'] = ''; }
+        if (!in_array($filters['genre'], array_map('strval', array_column($genres, 'id_genre')), true)) {
+            $filters['genre'] = '';
+        }
+        if (!in_array($filters['annee'], array_map('strval', $years), true)) {
+            $filters['annee'] = '';
+        }
         return [$filters, $genres, $years];
     }
 
@@ -67,19 +85,171 @@ class LibraryController
             die('Œuvre non trouvée');
         }
 
-        $isConnected = isset($_SESSION['utilisateur_id']);
-        $WorkView = new WorkView();
-        $avis = $this->workRepository->findAvisByOeuvreId($idWork);
-        $seasons = null;
-
-        if (!$work->isFilm()) {
-            $seasons = $this->workRepository->findSeasonsBySerieId($idWork);
-
+        $userId = $_SESSION['utilisateur_id'] ?? null;
+        $isConnected = $userId !== null;
+        $hasWatched = $isConnected && $this->workRepository->hasWatched((int) $userId, $idWork);
+        $userRating = null;
+        $userComment = null;
+        $csrfToken = $isConnected ? Csrf::token() : null;
+        if ($hasWatched) {
+            $userRating = $this->reviewRepository->findUserRating((int) $userId, $idWork);
+            $userComment = $this->reviewRepository->findUserComment((int) $userId, $idWork);
         }
 
-        $WorkView->displayWork($work, $isConnected, $seasons, $avis);
+        $avis = $this->reviewRepository->findByWorkId($idWork, $isConnected ? (int) $userId : null);
+        $seasons = $work->isFilm() ? null : $this->workRepository->findSeasonsBySerieId($idWork);
+        $progress = $isConnected && !$work->isFilm()
+            ? $this->workRepository->findProgress((int) $userId, $idWork) : null;
+        $this->workView->displayWork($work, $isConnected, $seasons, $avis, $userRating, $csrfToken, $userComment, $hasWatched, $progress);
+    }
 
+    public function markWatched(): void
+    {
+        $userId = $this->requireReviewUser();
+        $idWork = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant d’œuvre invalide.');
 
+        if (!$this->workRepository->markAsWatched($userId, $idWork)) {
+            http_response_code(404);
+            exit('Œuvre non trouvée.');
+        }
+
+        header('Location: index.php?module=library&route=work&id=' . $idWork . '#notation', true, 303);
+    }
+
+    public function rateWork(): void
+    {
+        $userId = $this->requireReviewUser();
+        $idWork = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant d’œuvre invalide.');
+        $rating = $this->readRating();
+        $this->requireWatchedWork($userId, $idWork);
+
+        if (!$this->reviewRepository->saveRating($userId, $idWork, $rating)) {
+            http_response_code(404);
+            exit('Œuvre non trouvée.');
+        }
+
+        header('Location: index.php?module=library&route=work&id=' . $idWork . '#notation', true, 303);
+    }
+
+    public function commentWork(): void
+    {
+        $userId = $this->requireReviewUser();
+        $idWork = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant d’œuvre invalide.');
+        $input = $_POST['commentaire'] ?? null;
+        $comment = is_string($input) ? preg_replace('/\A[\p{Z}\s]+|[\p{Z}\s]+\z/u', '', $input) : null;
+        if ($comment === null || $comment === '') {
+            http_response_code(422);
+            exit('Écris un commentaire avant de le publier.');
+        }
+
+        $this->requireWatchedWork($userId, $idWork);
+        if (!$this->reviewRepository->saveComment($userId, $idWork, $comment)) {
+            http_response_code(404);
+            exit('Œuvre non trouvée.');
+        }
+
+        header('Location: index.php?module=library&route=work&id=' . $idWork . '#avis', true, 303);
+    }
+
+    public function reportComment(): void
+    {
+        // Réutilise les contrôles de session, de méthode POST et de jeton CSRF.
+        $userId = $this->requireReviewUser();
+        $workId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant d’œuvre invalide.');
+        $reviewId = $this->readPositiveId($_POST['review_id'] ?? null, 'Identifiant de commentaire invalide.');
+
+        if (!$this->reviewRepository->reportComment($userId, $reviewId, $workId)) {
+            http_response_code(404);
+            exit('Commentaire non trouvé pour cette œuvre.');
+        }
+
+        header('Location: index.php?module=library&route=work&id=' . $workId . '#avis', true, 303);
+    }
+
+    private function requireWatchedWork(int $userId, int $workId): void
+    {
+        if ($this->workRepository->hasWatched($userId, $workId)) {
+            return;
+        }
+        if ($this->workRepository->findById($workId) === null) {
+            http_response_code(404);
+            exit('Œuvre non trouvée.');
+        }
+
+        http_response_code(403);
+        exit('Indique que tu as terminé cette œuvre avant de donner ton avis.');
+    }
+
+    public function season(): void
+    {
+        $seasonId = $this->readPositiveId($_GET['id'] ?? null, 'Identifiant de saison invalide.');
+        $season = $this->seriesRatingRepository->findSeason($seasonId);
+        if ($season === null) {
+            http_response_code(404);
+            exit('Saison non trouvée.');
+        }
+
+        $userId = isset($_SESSION['utilisateur_id']) ? (int) $_SESSION['utilisateur_id'] : null;
+        $rating = $userId === null ? null : $this->seriesRatingRepository->findSeasonRating($userId, $seasonId);
+        $csrfToken = $userId === null ? null : Csrf::token();
+        $episodes = $this->seriesRatingRepository->findEpisodes($seasonId, $userId, (int) $season['episode_count']);
+
+        $pageCount = max(1, (int) ceil(count($episodes) / self::EPISODES_PER_PAGE));
+        $requestedPage = filter_var($_GET['page'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $page = min($requestedPage ?: 1, $pageCount);
+        $episodesOnPage = array_slice($episodes, ($page - 1) * self::EPISODES_PER_PAGE, self::EPISODES_PER_PAGE);
+        $this->seasonView->display($season, $episodesOnPage, $rating, $csrfToken, $page, $pageCount);
+    }
+
+    public function rateSeason(): void
+    {
+        $userId = $this->requireReviewUser();
+        $seasonId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant de saison invalide.');
+        $rating = $this->readRating();
+
+        if (!$this->seriesRatingRepository->saveSeasonRating($userId, $seasonId, $rating)) {
+            http_response_code(404);
+            exit('Saison non trouvée.');
+        }
+
+        $this->redirectToSeason($seasonId, 'season-rating');
+    }
+
+    public function rateEpisode(): void
+    {
+        $userId = $this->requireReviewUser();
+        $seasonId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant de saison invalide.');
+        $episodeNumber = $this->readPositiveId($_POST['episode'] ?? null, 'Numéro d’épisode invalide.');
+        $rating = $this->readRating();
+
+        if (!$this->seriesRatingRepository->saveEpisodeRating($userId, $seasonId, $episodeNumber, $rating)) {
+            http_response_code(404);
+            exit('Épisode non trouvé dans cette saison.');
+        }
+
+        $this->redirectToSeason($seasonId, 'episode-' . $episodeNumber);
+    }
+
+    private function requireReviewUser(): int
+    {
+        $userId = $_SESSION['utilisateur_id'] ?? null;
+        if ($userId === null) {
+            http_response_code(401);
+            exit('Connecte-toi pour donner ton avis.');
+        }
+
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            header('Allow: POST');
+            http_response_code(405);
+            exit('Méthode non autorisée.');
+        }
+
+        if (!Csrf::verify($_POST['csrf_token'] ?? null)) {
+            http_response_code(403);
+            exit('Jeton CSRF invalide.');
+        }
+
+        return (int) $userId;
     }
 
     public function addToLibrary(): void
@@ -115,6 +285,100 @@ class LibraryController
         exit;
     }
 
+
+
+    private function readPositiveId(mixed $value, string $errorMessage): int
+    {
+        $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false) {
+            http_response_code(400);
+            exit($errorMessage);
+        }
+
+        return $id;
+    }
+
+    private function readRating(): int
+    {
+        $rating = filter_var($_POST['note'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 5]]);
+        if ($rating === false) {
+            http_response_code(422);
+            exit('Choisis une note entière entre 0 et 5 étoiles.');
+        }
+
+        return $rating;
+    }
+
+    private function redirectToSeason(int $seasonId, string $anchor): void
+    {
+        $page = filter_var($_POST['page'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+        header('Location: index.php?module=library&route=season&id=' . $seasonId . '&page=' . $page . '#' . $anchor, true, 303);
+    }
+
+    public function resumeSeries(): void
+    {
+        $userId = $this->requireReviewUser();
+        $workId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant de série invalide.');
+        if (!$this->workRepository->resumeSeries($userId, $workId)) {
+            http_response_code(404);
+            exit('Série absente de ta bibliothèque.');
+        }
+        header('Location: index.php?module=library&route=work&id=' . $workId . '#progression', true, 303);
+    }
+
+    public function saveProgress(): void
+    {
+        $userId = $this->requireReviewUser();
+        $workId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant de série invalide.');
+        $episodeNumber = $this->readPositiveId($_POST['episode'] ?? null, 'Numéro d’épisode invalide.');
+        $seasonNumber = filter_var($_POST['season'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        if ($seasonNumber === false) {
+            http_response_code(422);
+            exit('Numéro de saison invalide.');
+        }
+        $saved = $this->workRepository->saveProgress($userId, $workId, $seasonNumber, $episodeNumber);
+        if ($saved === false) {
+            http_response_code(422);
+            exit('Impossible d’enregistrer cette progression.');
+        }
+        header('Location: index.php?module=library&route=work&id=' . $workId . '#progression', true, 303);
+    }
+
+    public function setEpisodeWatched(): void
+    {
+        $userId = $this->requireReviewUser();
+
+        $seasonId = $this->readPositiveId(
+            $_POST['id'] ?? null,
+            'Identifiant de saison invalide.'
+        );
+
+        $episodeNumber = $this->readPositiveId(
+            $_POST['episode'] ?? null,
+            'Numéro d’épisode invalide.'
+        );
+
+        $watchedInput = $_POST['watched'] ?? null;
+
+        if (!in_array($watchedInput, ['0', '1'], true)) {
+            http_response_code(422);
+            exit('État de visionnage invalide.');
+        }
+
+        $watched = $watchedInput === '1';
+        $saved = $this->seriesRatingRepository->setEpisodeWatched($userId, $seasonId, $episodeNumber, $watched);
+        if ($saved === false) {
+            http_response_code(422);
+            exit('Impossible de modifier le visionnage de cet épisode.');
+        }
+        header('Content-Type: application/json; charset=utf-8');
+
+        echo json_encode([
+            'success' => true,
+            'watched' => $watched,
+        ]);
+
+    }
 
 }
 

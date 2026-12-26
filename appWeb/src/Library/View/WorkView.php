@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/Work.php';
@@ -14,11 +13,22 @@ class WorkView
      * @param bool $estConnecte
      * @param array|null $saisons
      */
-    public function displayWork(Work $work, bool $estConnecte, ?array $saisons = null, array $avis = []): void
-    {
+    public function displayWork(
+        Work $work,
+        bool $estConnecte,
+        ?array $saisons = null,
+        array $avis = [],
+        ?int $userRating = null,
+        ?string $csrfToken = null,
+        ?string $userComment = null,
+        bool $hasWatched = false,
+        ?array $progress = null
+    ): void {
+        $reviewView = new ReviewView();
         ?>
         <!doctype html>
         <html lang="fr">
+
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,7 +36,7 @@ class WorkView
             <?php require __DIR__ . '/../../Common/Styles.php'; ?>
         </head>
 
-        <body>
+        <body class="fiche-oeuvre">
             <?php
             $header = new HeaderView();
             $header->display($estConnecte, 'index');
@@ -34,57 +44,95 @@ class WorkView
 
             <main class="container-fluid contenu-page">
                 <section class="page-oeuvre">
-                    <section class="Oeuvre-details row g-4">
+                    <section class="oeuvre-details" aria-labelledby="titre-oeuvre">
 
-                        <div class="oeuvre-affiche col-12 col-sm-5 col-lg-4">
+                        <div class="oeuvre-affiche">
                             <?php if ($work->getCoverUrl() !== null): ?>
-                                <img
-                                    class="img-fluid w-100"
-                                    src="<?= e($work->getCoverUrl()) ?>"
-                                    alt="Affiche de <?= e($work->getTitle()) ?>"
-                                >
+                                <img class="img-fluid w-100" src="<?= e($work->getCoverUrl()) ?>"
+                                    alt="Affiche de <?= e($work->getTitle()) ?>">
                             <?php else: ?>
-                                <span>Affiche de <?= e($work->getTitle()) ?></span>
+                                <span>Affiche indisponible</span>
                             <?php endif; ?>
                         </div>
 
-                        <div class="oeuvre-info col-12 col-sm-7 col-lg-8">
-                            <h1><?= e($work->getTitle()) ?></h1>
-
-                            <p>
-                                <strong>Date de sortie :</strong>
-                                <?= $work->getReleaseDate() !== null
-                                    ? e((string) $work->getReleaseDate())
-                                    : 'Inconnue'
-                                ?>
-                            </p>
-
-                            <p>
-                                <strong>Type :</strong>
-                                <?= e($work->getType()) ?>
-                            </p>
-
-                            <?php if ($work instanceof Series): ?>
-                                <?php if ($work->getSeasonCount() !== null): ?>
-                                    <p><strong>Nombre de saisons :</strong> <?= e((string) $work->getSeasonCount()) ?></p>
+                        <div class="oeuvre-entete">
+                            <h1 id="titre-oeuvre"><?= e($work->getTitle()) ?></h1>
+                            <ul class="oeuvre-meta">
+                                <li><?= e($work->getType()) ?></li>
+                                <?php if ($work->getReleaseDate() !== null): ?>
+                                    <li><?= $work->getReleaseDate() ?></li>
                                 <?php endif; ?>
-                                <?php if ($work->getEpisodeCount() !== null): ?>
-                                    <p><strong>Nombre total d’épisodes :</strong> <?= e((string) $work->getEpisodeCount()) ?></p>
+                                <?php if ($work instanceof Film && $work->getDuration() > 0): ?>
+                                    <li><?= $work->getDuration() ?> min</li>
                                 <?php endif; ?>
+                                <?php if ($work instanceof Series && $work->getSeasonCount() !== null): ?>
+                                    <li><?= $work->getSeasonCount() ?> saison<?= $work->getSeasonCount() > 1 ? 's' : '' ?></li>
+                                <?php endif; ?>
+                                <?php if ($work instanceof Series && $work->getEpisodeCount() !== null): ?>
+                                    <li><?= $work->getEpisodeCount() ?> épisode<?= $work->getEpisodeCount() > 1 ? 's' : '' ?></li>
+                                <?php endif; ?>
+                            </ul>
+                        </div>
+                        <div class="oeuvre-info">
+                            <nav class="oeuvre-liens" aria-label="Sur cette fiche">
+                                <?php if ($saisons !== null): ?>
+                                    <a href="#saisons">Saisons</a>
+                                <?php endif; ?>
+                                <a href="#notes">Notes</a>
+                                <a href="#avis">Avis publics</a>
+                            </nav>
+                            <h2>Synopsis</h2>
+                            <p class="oeuvre-synopsis"><?= e($work->getSynopsis() ?: 'Aucun synopsis disponible') ?></p>
+                            <?php if (!$work->isFilm() && $progress !== null && $csrfToken !== null): ?>
+                                <section id="progression" aria-labelledby="titre-progression">
+                                    <h2 id="titre-progression">Ma progression</h2>
+                                    <?php if ($progress['dernier_episode_vu'] !== null): ?>
+                                        <p>Dernier épisode vu — saison <?= e((string) $progress['derniere_saison_vue']) ?>,
+                                            épisode <?= e((string) $progress['dernier_episode_vu']) ?></p>
+                                    <?php else: ?>
+                                        <p>Progression non renseignée.</p>
+                                    <?php endif; ?>
+                                    <?php if ($progress['statut'] === 'en_cours'): ?>
+                                        <form class="formulaire-compte" data-bs-theme="dark" method="post" action="index.php?module=library&amp;route=saveProgress">
+                                            <input type="hidden" name="id" value="<?= e((string) $work->getId()) ?>">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                            <div class="progression-champs">
+                                                <div>
+                                                    <label class="form-label" for="progress-season">Saison</label>
+                                                    <select class="form-select choix-note" id="progress-season" name="season" required>
+                                                        <option value="">Choisir une saison</option>
+                                                        <?php foreach ($saisons ?? [] as $season): ?>
+                                                            <option value="<?= e((string) $season->getNumber()) ?>"
+                                                                <?= $progress['derniere_saison_vue'] !== null && (int) $progress['derniere_saison_vue'] === $season->getNumber() ? 'selected' : '' ?>
+                                                                <?= ($season->getNbEpisodes() ?? 0) < 1 ? 'disabled' : '' ?>>
+                                                                Saison <?= e((string) $season->getNumber()) ?>
+                                                                (<?= e((string) ($season->getNbEpisodes() ?? '?')) ?> épisodes)
+                                                            </option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label class="form-label" for="progress-episode">Dernier épisode vu</label>
+                                                    <input class="form-control" id="progress-episode" type="number" name="episode" min="1"
+                                                        value="<?= e((string) ($progress['dernier_episode_vu'] ?? '')) ?>" required>
+                                                </div>
+                                            </div>
+                                            <button class="btn btn-action" type="submit">Enregistrer ma progression</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <p>Cette série est actuellement
+                                            <?= e(['a_voir' => 'à voir', 'termine' => 'terminée', 'abandonne' => 'abandonnée'][$progress['statut']] ?? $progress['statut']) ?>.
+                                        </p>
+                                        <form method="post" action="index.php?module=library&amp;route=resumeSeries">
+                                            <input type="hidden" name="id" value="<?= e((string) $work->getId()) ?>">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                            <button class="btn btn-action" type="submit">
+                                                <?= $progress['statut'] === 'a_voir' ? 'Commencer cette série' : 'Reprendre cette série' ?>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                </section>
                             <?php endif; ?>
-
-                            <p>
-                                <strong>Note moyenne :</strong>
-                                <?= $work->getAverageRating() === null
-                                    ? 'Pas encore noté'
-                                    : '★ ' . e(number_format($work->getAverageRating(), 1, ',', '')) . '/5'
-                                ?>
-                            </p>
-
-                            <p>
-                                <strong>Synopsis :</strong>
-                                <?= e($work->getSynopsis() ?: 'Aucun synopsis disponible') ?>
-                            </p>
 
                             <?php if ($estConnecte): ?>
                                 <form action="index.php?module=library&route=add" method="post" class="mt-4 d-flex flex-wrap align-items-center gap-2">
@@ -107,26 +155,63 @@ class WorkView
                                     <a href="index.php?module=user&route=signIn" class="btn btn-action">Se connecter pour ajouter à ma bibliothèque</a>
                                 </div>
                             <?php endif; ?>
-
                         </div>
+                        <section id="notes" aria-labelledby="titre-notes">
+                            <h2 id="titre-notes">Notes</h2>
+                            <?php $reviewView->displayRatings($avis, $work->getAverageRating()); ?>
+                            <?php if ($hasWatched && $csrfToken !== null): ?>
+                                <?php $reviewView->displayRatingForm((int) $work->getId(), $userRating, $csrfToken); ?>
+                            <?php elseif ($csrfToken !== null): ?>
+                                <form class="mb-3" id="visionnage" action="index.php?module=library&amp;route=markWatched"
+                                    method="post">
+                                    <input type="hidden" name="id" value="<?= e((string) $work->getId()) ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                    <button class="btn btn-action" type="submit">
+                                        <?= $work->isFilm() ? 'Marquer ce film comme vu' : 'Marquer cette série comme terminée' ?>
+                                    </button>
+                                </form>
+                            <?php elseif (!$estConnecte): ?>
+                                <p><a class="btn-nav" href="index.php?module=user&amp;route=signIn">Se connecter pour noter cette
+                                        œuvre</a></p>
+                            <?php endif; ?>
+                        </section>
                     </section>
                     <?php if ($saisons !== null): ?>
-                        <section class="saisons mt-4">
-                            <h2>Saisons</h2>
+                        <section id="saisons" class="saisons saisons-liste" aria-labelledby="titre-saisons">
+                            <h2 id="titre-saisons">Saisons</h2>
+                            <?php if ($saisons === []): ?>
+                                <p>Aucune saison répertoriée pour cette série.</p>
+                            <?php endif; ?>
                             <?php foreach ($saisons as $season): ?>
-                                <p>Saison <?= e((string) $season->getNumber()) ?> - Nombre d'épisodes : <?= e((string) ($season->getNbEpisodes() ?? 'Non renseigné')) ?></p>
+                                <a class="saison-carte" href="index.php?module=library&amp;route=season&amp;id=<?= e((string) $season->getId()) ?>">
+                                    <?php if ($work->getCoverUrl() !== null): ?>
+                                        <img class="saison-miniature" src="<?= e($work->getCoverUrl()) ?>" alt="" loading="lazy">
+                                    <?php endif; ?>
+                                    <div class="saison-description">
+                                        <h3>Saison <?= e((string) $season->getNumber()) ?></h3>
+                                        <p><?= $season->getNbEpisodes() === null ? 'Nombre d’épisodes inconnu' : $season->getNbEpisodes() . ($season->getNbEpisodes() === 1 ? ' épisode' : ' épisodes') ?></p>
+                                    </div>
+                                    <div class="saison-moyenne">
+                                        <?php if ($season->getAverageRating() !== null): ?>
+                                            <span class="saison-score">
+                                                <span class="visually-hidden">Note moyenne de la saison</span>
+                                                ★ <?= e(number_format($season->getAverageRating(), 1, ',', '')) ?>/5
+                                            </span>
+                                            <small><?= $season->getRatingCount() ?> note<?= $season->getRatingCount() > 1 ? 's' : '' ?></small>
+                                        <?php else: ?>
+                                            <span class="saison-sans-note">Pas encore notée</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <span class="saison-ouvrir"><span class="d-none d-md-inline">Voir les épisodes </span><span aria-hidden="true">→</span></span>
+                                </a>
                             <?php endforeach; ?>
                         </section>
                     <?php endif; ?>
-                        <section>
-                            <?php
-                            $reviewView = new ReviewView();
-                            $reviewView->displayAvis($avis);
-                            ?>
-                        </section>
+                    <?php $reviewView->displayAvis($avis, (int) $work->getId(), $userComment, $csrfToken, $hasWatched); ?>
                 </section>
             </main>
         </body>
+
         </html>
         <?php
     }

@@ -1,0 +1,172 @@
+.page-saison {
+    font-size: 18px;
+}
+
+.page-saison .contenu-page {
+    max-width: none;
+    padding-inline: clamp(1rem, 3vw, 4rem);
+}
+
+.page-saison h1 {
+    margin-bottom: 2rem;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+}
+
+.page-saison h2 {
+    margin-block: 2.5rem 1.5rem;
+    font-size: 1.75rem;
+}
+
+.page-saison .btn-nav,
+.page-saison .btn-action,
+.page-saison .form-select {
+    font-size: 18px;
+}
+
+.page-saison #season-rating {
+    padding: 1.5rem;
+    background: rgba(191, 169, 103, 0.05);
+    border: var(--filet);
+}
+
+.page-saison #season-rating label {
+    margin-right: 1rem;
+}
+
+.episode-ligne {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem 2rem;
+    min-height: 100px;
+    padding: 1.25rem 1rem;
+    border-bottom: var(--filet);
+    scroll-margin-top: 10rem;
+}
+
+.episode-ligne:first-child {
+    border-top: var(--filet);
+}
+
+.episode-ligne:hover,
+.episode-ligne:focus-within {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.episode-titre {
+    overflow-wrap: anywhere;
+    font-weight: 500;
+}
+
+.episode-actions {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.episode-notation {
+    position: relative;
+}
+
+.episode-notation summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+    color: var(--ambre);
+    list-style: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.episode-notation summary::-webkit-details-marker {
+    display: none;
+}
+
+.episode-notation[open] summary {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+
+.episode-note-panneau {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    width: 330px;
+    padding: 1rem;
+    background: #241015;
+    border: 1px solid var(--ambre);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.episode-visionnage {
+    display: grid;
+    grid-template-columns: 24px auto;
+    align-items: center;
+    gap: 0 0.65rem;
+    min-height: 44px;
+    width: 160px;
+}
+
+.episode-watched {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--ambre);
+    cursor: pointer;
+}
+
+.episode-watched:disabled {
+    cursor: wait;
+}
+
+.episode-visionnage label {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.watch-status {
+    grid-column: 1 / -1;
+    color: var(--texte-doux);
+    overflow-wrap: anywhere;
+}
+
+.page-saison :focus-visible {
+    outline: 2px solid var(--ambre);
+    outline-offset: 4px;
+}
+
+@media (max-width: 575.98px) {
+    .episode-ligne {
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline: 0;
+    }
+
+    .episode-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 100px;
+        gap: 1rem;
+    }
+
+    .episode-visionnage {
+        width: 100%;
+    }
+
+    .episode-note-panneau {
+        position: static;
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    .episode-note-panneau .form-select,
+    .episode-note-panneau .btn-action {
+        width: 100% !important;
+    }
+
+    .page-saison #season-rating {
+        padding: 1rem;
+    }
+}

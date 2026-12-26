@@ -16,8 +16,9 @@ error_log
 *.sqlite
 *.sqlite3
 *.db
+/appWeb/data/schema.sql
 *.sqlite-journal
-*.sqlite-walv
+*.sqlite-wal
 *.sqlite-shm
 *.sqlite.lock
 *.sqlite.*.tmp
