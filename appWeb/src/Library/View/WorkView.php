@@ -134,12 +134,10 @@ class WorkView
                                 </section>
                             <?php endif; ?>
 
-                            <?php if ($estConnecte): ?>
-                                <form action="index.php?module=library&route=add" method="post" class="mt-4 d-flex flex-wrap align-items-center gap-2">
-
-                                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token'] ?? '') ?>">
-                                    <input type="hidden" name="id_oeuvre" value="<?= e((string)$work->getId()) ?>">
-
+                            <?php if ($estConnecte && $csrfToken !== null): ?>
+                                <form action="index.php?module=library&amp;route=add" method="post" class="mt-4 d-flex flex-wrap align-items-center gap-2">
+                                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                    <input type="hidden" name="id_oeuvre" value="<?= e((string) $work->getId()) ?>">
 
                                     <select name="statut" class="btn btn-action">
                                         <option value="a_voir" style="color: black;">À voir</option>
@@ -150,7 +148,7 @@ class WorkView
 
                                     <button type="submit" class="btn btn-action">Ajouter</button>
                                 </form>
-                            <?php else: ?>
+                            <?php elseif (!$estConnecte): ?>
                                 <div class="mt-4">
                                     <a href="index.php?module=user&route=signIn" class="btn btn-action">Se connecter pour ajouter à ma bibliothèque</a>
                                 </div>
