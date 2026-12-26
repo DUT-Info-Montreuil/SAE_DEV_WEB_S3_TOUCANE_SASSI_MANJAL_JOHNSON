@@ -57,16 +57,7 @@ class PersonalUserLibrary
                                         </span>
                                     </span>
                                 <?php endif; ?>
-                            </div>
-
-                            <!-- Infos -->
-                            <div class="flex-grow-1">
-                                <h3 class="h6 mb-1 fw-bold"><?= e($work->getTitle()) ?></h3>
-                                <p class="text-light small mb-0">
-                                    <?= e($work->getType()) ?> ·
-                                    <?= $work->getReleaseDate() ? e((string)$work->getReleaseDate()) : 'Date inconnue' ?>
-                                </p>
-                            </div>
+                            </a>
                         </div>
                     <?php endforeach; ?>
                 </div>
