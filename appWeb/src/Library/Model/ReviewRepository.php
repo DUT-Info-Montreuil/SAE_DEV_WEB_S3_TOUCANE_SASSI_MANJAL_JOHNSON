@@ -7,13 +7,40 @@ class ReviewRepository extends Database
     {
         $request = self::$pdo->prepare('SELECT a.id_avis, a.note, a.commentaire, a.date_publication, u.pseudo,
             EXISTS (SELECT 1 FROM signalement s
-                WHERE s.id_avis = a.id_avis AND s.id_auteur = :user_id) AS reported
+                WHERE s.id_avis = a.id_avis AND s.id_auteur = :user_id) AS reported ,  a.id_utilisateur = :user_id AS is_owner
             FROM avis a
             INNER JOIN utilisateur u ON u.id_utilisateur = a.id_utilisateur
             WHERE a.id_oeuvre = :work_id
             ORDER BY a.date_publication DESC');
         $request->execute(['work_id' => $workId, 'user_id' => $userId]);
         return $request->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findById(int $reviewId): ?array
+    {
+        // Préparer la recherche de l’avis.
+        // Exécuter avec son identifiant.
+        // Récupérer la ligne.
+        // Renvoyer la ligne ou null.
+        $request = self::$pdo->prepare("SELECT id_avis, id_utilisateur, id_oeuvre, commentaire,note FROM avis WHERE id_avis = :review_id");
+        $request->execute(["review_id" => $reviewId]);
+        $review = $request->fetch();
+
+        return $review === false ? null : $review;
+
+
+    }
+
+    public function updateComment(int $userId, int $reviewId, string $comment): bool
+    {
+        // Préparer l’UPDATE.
+        // Exécuter avec les paramètres.
+        // Renvoyer le résultat.
+
+        $request = self::$pdo->prepare('UPDATE avis SET commentaire = :comment, date_modification = CURRENT_TIMESTAMP WHERE id_avis = :review_id
+        AND id_utilisateur = :user_id');
+        $request->execute(['review_id' => $reviewId, 'comment' => $comment, 'user_id' => $userId]);
+        return $request->rowCount() === 1;
     }
 
     public function reportComment(int $userId, int $reviewId, int $workId): bool
@@ -81,7 +108,7 @@ class ReviewRepository extends Database
         return is_string($comment) ? $comment : null;
     }
 
-    public function saveComment(int $userId, int $workId, string $comment): bool
+    public function createComment(int $userId, int $workId, string $comment): bool
     {
         $this->allowCommentsWithoutRating();
 
@@ -89,10 +116,10 @@ class ReviewRepository extends Database
             SELECT :user_id, id_oeuvre, :comment FROM oeuvre WHERE id_oeuvre = :work_id
             ON CONFLICT (id_utilisateur, id_oeuvre) DO UPDATE
                 SET commentaire = excluded.commentaire, date_modification = CURRENT_TIMESTAMP
-                WHERE avis.commentaire IS NOT excluded.commentaire');
+                WHERE TRIM(COALESCE(avis.commentaire, \'\')) = \'\'');
         $request->execute(['user_id' => $userId, 'work_id' => $workId, 'comment' => $comment]);
 
-        return $request->rowCount() > 0 || $this->findUserComment($userId, $workId) !== null;
+        return $request->rowCount() > 0;
     }
 
     private function requiresRating(): bool
@@ -164,4 +191,42 @@ class ReviewRepository extends Database
             throw new RuntimeException('La migration des avis a été annulée à cause de références invalides.');
         }
     }
+
+    public function deleteComment(int $userId, int $reviewId): bool
+    {
+        self::$pdo->beginTransaction();
+
+        try {
+            // Effacer le texte sans modifier la note de l'auteur.
+            $request = self::$pdo->prepare(
+                'UPDATE avis
+                 SET commentaire = NULL, date_modification = CURRENT_TIMESTAMP
+                 WHERE id_avis = :review_id AND id_utilisateur = :user_id'
+            );
+            $request->execute(['review_id' => $reviewId, 'user_id' => $userId]);
+
+            if ($request->rowCount() === 0) {
+                self::$pdo->rollBack();
+                return false;
+            }
+
+            // Un avis sans texte ni note peut être retiré entièrement.
+            $request = self::$pdo->prepare(
+                'DELETE FROM avis
+                 WHERE id_avis = :review_id AND id_utilisateur = :user_id
+                   AND commentaire IS NULL AND note IS NULL'
+            );
+            $request->execute(['review_id' => $reviewId, 'user_id' => $userId]);
+
+            self::$pdo->commit();
+            return true;
+        } catch (Throwable $exception) {
+            if (self::$pdo->inTransaction()) {
+                self::$pdo->rollBack();
+            }
+
+            throw $exception;
+        }
+    }
+
 }

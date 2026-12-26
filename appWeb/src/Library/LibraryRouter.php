@@ -27,6 +27,8 @@ class LibraryRouter
             $controller->rateWork();
         } elseif ($route === 'commentWork') {
             $controller->commentWork();
+        } elseif ($route === 'updateComment') {
+            $controller->updateComment();
         } elseif ($route === 'reportComment') {
             $controller->reportComment();
         } elseif ($route === 'markWatched') {
@@ -43,6 +45,8 @@ class LibraryRouter
             $controller->saveProgress();
         } elseif ($route === 'setEpisodeWatched') {
             $controller->setEpisodeWatched();
+        } elseif ($route === 'deleteComment') {
+            $controller->deleteComment();
         } else {
             http_response_code(404);
             die('Route inconnue dans catalogue');

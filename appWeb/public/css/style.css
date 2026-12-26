@@ -690,10 +690,16 @@ h1 {
     color: var(--texte-doux);
 }
 
-.page-oeuvre .review-card form .btn-action {
-    border-color: transparent;
-    padding-inline: 0.5rem;
-    text-decoration: underline;
+.review-edit > summary {
+    list-style: none;
+}
+
+.review-edit > summary::-webkit-details-marker {
+    display: none;
+}
+
+.review-edit[open] {
+    flex-basis: 100%;
 }
 
 .page-oeuvre .saisons-liste, .page-oeuvre .avis {

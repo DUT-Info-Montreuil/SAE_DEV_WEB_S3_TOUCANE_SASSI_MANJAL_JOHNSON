@@ -143,9 +143,9 @@ class LibraryController
         }
 
         $this->requireWatchedWork($userId, $idWork);
-        if (!$this->reviewRepository->saveComment($userId, $idWork, $comment)) {
-            http_response_code(404);
-            exit('Œuvre non trouvée.');
+        if (!$this->reviewRepository->createComment($userId, $idWork, $comment)) {
+            http_response_code(409);
+            exit('Un commentaire existe déjà. Utilise son action Modifier.');
         }
 
         header('Location: index.php?module=library&route=work&id=' . $idWork . '#avis', true, 303);
@@ -157,6 +157,17 @@ class LibraryController
         $userId = $this->requireReviewUser();
         $workId = $this->readPositiveId($_POST['id'] ?? null, 'Identifiant d’œuvre invalide.');
         $reviewId = $this->readPositiveId($_POST['review_id'] ?? null, 'Identifiant de commentaire invalide.');
+        $avis = $this->reviewRepository->findById($reviewId);
+        if ($avis === null) {
+            http_response_code(404);
+            exit('Commentaire introuvable.');
+
+        }
+        if ((int) $avis['id_utilisateur'] === $userId) {
+            http_response_code(403);
+            exit('Tu ne peux pas signaler ton propre commentaire');
+        }
+
 
         if (!$this->reviewRepository->reportComment($userId, $reviewId, $workId)) {
             http_response_code(404);
@@ -382,6 +393,58 @@ class LibraryController
             'watched' => $watched,
         ]);
 
+    }
+
+    public function updateComment(): void
+    {
+        $userId = $this->requireReviewUser();
+        $reviewId = $this->readPositiveId($_POST['review_id'] ?? null, 'Identifiant de review invalide');
+        $avis = $this->reviewRepository->findById($reviewId);
+        if ($avis === null) {
+            http_response_code(404);
+            exit('commentaire invalide');
+        }
+        if ((int) $avis['id_utilisateur'] !== $userId) {
+            http_response_code(403);
+            exit('Tu ne peux pas modifier le commentaire d’un autre utilisateur.');
+        }
+        $input = $_POST['commentaire'] ?? null;
+        $comment = is_string($input) ? preg_replace('/\A[\p{Z}\s]+|[\p{Z}\s]+\z/u', '', $input) : null;
+        if ($comment === null || $comment === '') {
+            http_response_code(422);
+            exit('Écris un commentaire avant de le publier.');
+        }
+        $saved = $this->reviewRepository->updateComment($userId, $reviewId, $comment);
+        if ($saved === false) {
+            http_response_code(422);
+            exit('Impossible de modifier ce commentaire.');
+
+        }
+
+        header('Location: index.php?module=library&route=work&id=' . (int) $avis['id_oeuvre'] . '#avis', true, 303);
+    }
+    public function deleteComment(): void
+    {
+        $userId = $this->requireReviewUser();
+        $reviewId = $this->readPositiveId($_POST['review_id'] ?? null, 'Identifiant de review invalide');
+        $avis = $this->reviewRepository->findById($reviewId);
+        if ($avis === null) {
+            http_response_code(404);
+            exit('commentaire invalide');
+        }
+        if ((int) $avis['id_utilisateur'] !== $userId) {
+            http_response_code(403);
+            exit('Tu ne peux pas supprimer le commentaire d’un autre utilisateur.');
+        }
+        $deleted = $this->reviewRepository->deleteComment(
+            $userId,
+            $reviewId
+        );
+        if ($deleted === false) {
+            http_response_code(422);
+            exit('Impossible de supprimer ce commentaire.');
+        }
+        header('Location: index.php?module=library&route=work&id=' . (int) $avis['id_oeuvre'] . '#avis', true, 303);
     }
 
 }

@@ -26,7 +26,7 @@ class ReviewView
                 </ul>
             </details>
         <?php endif; ?>
-        <?php
+    <?php
     }
 
     public function displayRatingForm(int $workId, ?int $userRating, string $csrfToken): void
@@ -39,10 +39,11 @@ class ReviewView
                 <legend class="h6">Ta note</legend>
                 <div class="d-flex flex-wrap gap-2">
                     <?php for ($stars = 0; $stars <= 5; $stars++): ?>
-                        <input class="btn-check" type="radio" name="note" id="note-<?= $stars ?>"
-                               value="<?= $stars ?>" required<?= $userRating === $stars ? ' checked' : '' ?>>
+                        <input class="btn-check" type="radio" name="note" id="note-<?= $stars ?>" value="<?= $stars ?>"
+                            required<?= $userRating === $stars ? ' checked' : '' ?>>
                         <label class="btn btn-action" for="note-<?= $stars ?>">
-                            <?= $stars ?><span aria-hidden="true">&nbsp;★</span><span class="visually-hidden"><?= $stars === 1 ? ' étoile' : ' étoiles' ?></span>
+                            <?= $stars ?><span aria-hidden="true">&nbsp;★</span><span
+                                class="visually-hidden"><?= $stars === 1 ? ' étoile' : ' étoiles' ?></span>
                         </label>
                     <?php endfor; ?>
                 </div>
@@ -55,26 +56,30 @@ class ReviewView
     public function displayAvis(array $avis, int $workId, ?string $userComment, ?string $csrfToken, bool $hasWatched): void
     {
         $comments = array_filter($avis, static fn(array $review): bool => trim($review['commentaire'] ?? '') !== '');
+        $hasComment = array_filter($comments, static fn(array $review): bool => !empty($review['is_owner'])) !== [];
         ?>
         <section class="avis" id="avis">
             <h2>Avis publics</h2>
 
-            <?php if ($hasWatched && $csrfToken !== null): ?>
-                <form class="formulaire-compte d-grid gap-2 mb-4" action="index.php?module=library&amp;route=commentWork" method="post">
+            <?php if (!$hasComment && $hasWatched && $csrfToken !== null): ?>
+                <form class="formulaire-compte d-grid gap-2 mb-4" action="index.php?module=library&amp;route=commentWork"
+                    method="post">
                     <input type="hidden" name="id" value="<?= $workId ?>">
                     <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
                     <div>
                         <label class="form-label" for="commentaire">Ton commentaire</label>
-                        <textarea class="form-control" id="commentaire" name="commentaire" rows="4" required><?= e($userComment ?? '') ?></textarea>
+                        <textarea class="form-control" id="commentaire" name="commentaire" rows="4" required></textarea>
                     </div>
                     <button class="btn btn-action" type="submit">
-                        <?= $userComment === null || trim($userComment) === '' ? 'Publier le commentaire' : 'Mettre à jour le commentaire' ?>
+                        Publier le commentaire
                     </button>
                 </form>
-            <?php elseif ($csrfToken !== null): ?>
-                <p><a class="btn-nav text-decoration-underline" href="#visionnage">Indiquer que j’ai terminé cette œuvre pour commenter</a></p>
-            <?php else: ?>
-                <p><a class="btn-nav text-decoration-underline" href="index.php?module=user&amp;route=signIn">Se connecter pour commenter</a></p>
+            <?php elseif (!$hasComment && $csrfToken !== null): ?>
+                <p><a class="btn-nav text-decoration-underline" href="#visionnage">Indiquer que j’ai terminé cette œuvre pour
+                        commenter</a></p>
+            <?php elseif ($csrfToken === null): ?>
+                <p><a class="btn-nav text-decoration-underline" href="index.php?module=user&amp;route=signIn">Se connecter pour
+                        commenter</a></p>
             <?php endif; ?>
 
             <?php if ($comments === []): ?>
@@ -95,7 +100,31 @@ class ReviewView
                             <small class="mt-2 d-block">
                                 Publié le <?= e((string) $comment['date_publication']) ?>
                             </small>
-                            <?php if ($csrfToken !== null): ?>
+                            <?php if ($csrfToken !== null && $comment['is_owner']): ?>
+                                <div class="review-actions d-flex flex-wrap align-items-start gap-2 mt-3">
+                                    <details class="review-edit">
+                                        <summary class="btn btn-action">Modifier mon commentaire</summary>
+                                        <form class="formulaire-compte d-grid gap-2 mt-3" method="post"
+                                            action="index.php?module=library&amp;route=updateComment">
+                                            <input type="hidden" name="review_id" value="<?= e((string) $comment['id_avis']) ?>">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                            <label class="form-label" for="edit-comment-<?= (int) $comment['id_avis'] ?>">Ton
+                                                commentaire</label>
+                                            <textarea class="form-control" id="edit-comment-<?= (int) $comment['id_avis'] ?>"
+                                                name="commentaire" rows="4" required><?= e($comment['commentaire']) ?></textarea>
+                                            <button class="btn btn-action" type="submit">Enregistrer la modification</button>
+                                        </form>
+                                    </details>
+                                    <form class="m-0" method="post" action="index.php?module=library&amp;route=deleteComment"
+                                        onsubmit="return confirm('Supprimer ce commentaire ? Ta note sera conservée.');">
+                                        <input type="hidden" name="review_id" value="<?= e((string) $comment['id_avis']) ?>">
+                                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                        <button class="btn btn-action" type="submit">Supprimer mon commentaire</button>
+                                    </form>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if ($csrfToken !== null && !$comment['is_owner']): ?>                     
                                 <?php if (!empty($comment['reported'])): ?>
                                     <p class="mt-2 mb-0">Signalement enregistré</p>
                                 <?php else: ?>
@@ -103,7 +132,8 @@ class ReviewView
                                         <input type="hidden" name="id" value="<?= $workId ?>">
                                         <input type="hidden" name="review_id" value="<?= e((string) $comment['id_avis']) ?>">
                                         <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                                        <button class="btn btn-action" type="submit" aria-label="Signaler le commentaire de <?= e($comment['pseudo']) ?>">Signaler</button>
+                                        <button class="btn btn-action" type="submit"
+                                            aria-label="Signaler le commentaire de <?= e($comment['pseudo']) ?>">Signaler</button>
                                     </form>
                                 <?php endif; ?>
                             <?php endif; ?>
