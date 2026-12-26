@@ -15,6 +15,8 @@ class LibraryRouter
             $controller->index();
         } elseif ($route === 'ranking') {
             $controller->ranking();
+        } elseif ($route === 'add') {
+            $controller->addToLibrary();
         } elseif ($route === 'work') {
             $controller->work();
         } else {

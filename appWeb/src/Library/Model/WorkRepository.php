@@ -163,7 +163,7 @@ class WorkRepository extends Database
      * Récupère les œuvres suivies par un utilisateur.
      * @return Work[]
      */
-    public function findUserFollowingWorkByUserId(int $userId): array
+    public function findUserFollowingWorkByUserId(int $userId, ?string $statutFilter = null): array
     {
         $sql = 'SELECT o.*, o.id_oeuvre AS id, o.type AS type_oeuvre,
                     o.annee_sortie AS date_sortie, o.duree_minutes AS duree,
@@ -172,11 +172,19 @@ class WorkRepository extends Database
                 INNER JOIN suivi s ON s.id_oeuvre = o.id_oeuvre
                 LEFT JOIN (SELECT id_oeuvre, avg(note) AS note_moyenne FROM avis GROUP BY id_oeuvre) n
                     ON n.id_oeuvre = o.id_oeuvre
-                WHERE s.id_utilisateur = :id_utilisateur
-                ORDER BY s.date_maj DESC, lower(o.titre) ASC';
+                WHERE s.id_utilisateur = :id_utilisateur';
+
+        $params = ['id_utilisateur' => $userId];
+
+        if ($statutFilter !== null && in_array($statutFilter, ['a_voir', 'en_cours', 'termine', 'abandonne'])) {
+            $sql .= ' AND s.statut = :statut';
+            $params['statut'] = $statutFilter;
+        }
+
+        $sql .= ' ORDER BY s.date_maj DESC, lower(o.titre) ASC';
 
         $request = self::$pdo->prepare($sql);
-        $request->execute(['id_utilisateur' => $userId]);
+        $request->execute($params);
 
         return array_map(static fn(array $ligne): Work => $ligne['type_oeuvre'] === 'film'
             ? Film::fromLigne($ligne) : Series::fromLigne($ligne), $request->fetchAll());
@@ -198,5 +206,59 @@ class WorkRepository extends Database
         $request->execute(['id_oeuvre' => $idOeuvre]);
 
         return $request->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function updateSuiviStatus(int $userId, int $workId, string $newStatus): bool
+    {
+        $statutsAutorises = ['a_voir', 'en_cours', 'termine', 'abandonne'];
+        if (!in_array($newStatus, $statutsAutorises, true)) {
+            return false;
+        }
+
+        $sql = 'UPDATE suivi 
+                SET statut = :statut, date_maj = CURRENT_TIMESTAMP 
+                WHERE id_utilisateur = :id_utilisateur AND id_oeuvre = :id_oeuvre';
+
+        $request = self::$pdo->prepare($sql);
+        $request->execute([
+            'statut' => $newStatus,
+            'id_utilisateur' => $userId,
+            'id_oeuvre' => $workId
+        ]);
+
+        return $request->rowCount() > 0;
+    }
+
+    public function addToLibrary(int $userId, int $workId, string $status = 'a_voir'): bool
+    {
+
+        $statutsAutorises = ['a_voir', 'en_cours', 'termine', 'abandonne'];
+        if (!in_array($status, $statutsAutorises, true)) {
+            $status = 'a_voir';
+        }
+
+
+        $check = self::$pdo->prepare('SELECT 1 FROM suivi WHERE id_utilisateur = :uid AND id_oeuvre = :wid');
+        $check->execute(['uid' => $userId, 'wid' => $workId]);
+
+        if ($check->fetch()) {
+
+            $sql = 'UPDATE suivi SET statut = :statut, date_maj = CURRENT_TIMESTAMP 
+                    WHERE id_utilisateur = :uid AND id_oeuvre = :wid';
+            $request = self::$pdo->prepare($sql);
+            return $request->execute([
+                'statut' => $status,
+                'uid' => $userId,
+                'wid' => $workId
+            ]);
+        } else {
+            $sql = 'INSERT INTO suivi (id_utilisateur, id_oeuvre, statut) VALUES (:uid, :wid, :statut)';
+            $request = self::$pdo->prepare($sql);
+            return $request->execute([
+                'uid' => $userId,
+                'wid' => $workId,
+                'statut' => $status
+            ]);
+        }
     }
 }

@@ -81,5 +81,40 @@ class LibraryController
 
 
     }
+
+    public function addToLibrary(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+
+        if (!isset($_SESSION['utilisateur_id'])) {
+            header('Location: index.php?module=user&route=signIn', true, 303);
+            return;
+        }
+
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' ||
+            !isset($_POST['csrf_token']) ||
+            !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+            http_response_code(403);
+            die('Jeton CSRF invalide ou méthode non autorisée.');
+        }
+
+        $workId = filter_var($_POST['id_oeuvre'] ?? null, FILTER_VALIDATE_INT);
+        $statut = is_string($_POST['statut'] ?? null) ? trim($_POST['statut']) : 'a_voir';
+
+        if ($workId !== false) {
+            $userId = (int) $_SESSION['utilisateur_id'];
+
+            $this->workRepository->addToLibrary($userId, $workId, $statut);
+        }
+
+        header('Location: index.php?module=library&route=work&id=' . $workId, true, 303);
+        exit;
+    }
+
+
 }
 

@@ -79,7 +79,10 @@ class UserController
         }
 
         $workRepository = new WorkRepository();
-        $works = $workRepository->findUserFollowingWorkByUserId((int) $user->getId());
+
+        $statutFilter = is_string($_GET['statut'] ?? null) ? trim($_GET['statut']) : null;
+
+        $works = $workRepository->findUserFollowingWorkByUserId((int) $user->getId(), $statutFilter);
 
         $this->userView->displayProfile($user, $_SESSION['csrf_token'], $values, $errors, $works);
     }
@@ -265,5 +268,36 @@ class UserController
         session_destroy();
 
         header('Location: index.php?module=library&route=index', true, 303);
+    }
+
+    public function updateStatut(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION['utilisateur_id'])) {
+            http_response_code(401);
+            die('Authentification requise');
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' ||
+            !isset($_POST['csrf_token']) ||
+            !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+            http_response_code(403);
+            die('Jeton CSRF invalide ou méthode non autorisée');
+        }
+
+        $userId = (int) $_SESSION['utilisateur_id'];
+        $workId = filter_var($_POST['id_oeuvre'] ?? null, FILTER_VALIDATE_INT);
+        $statut = is_string($_POST['statut'] ?? null) ? trim($_POST['statut']) : '';
+
+        if ($workId !== false) {
+            $workRepository = new WorkRepository();
+            $workRepository->updateSuiviStatus($userId, $workId, $statut);
+        }
+
+        header('Location: index.php?module=user&route=profile', true, 303);
+        exit;
     }
 }

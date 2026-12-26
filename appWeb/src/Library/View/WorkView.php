@@ -85,6 +85,29 @@ class WorkView
                                 <strong>Synopsis :</strong>
                                 <?= e($work->getSynopsis() ?: 'Aucun synopsis disponible') ?>
                             </p>
+
+                            <?php if ($estConnecte): ?>
+                                <form action="index.php?module=library&route=add" method="post" class="mt-4 d-flex flex-wrap align-items-center gap-2">
+
+                                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token'] ?? '') ?>">
+                                    <input type="hidden" name="id_oeuvre" value="<?= e((string)$work->getId()) ?>">
+
+
+                                    <select name="statut" class="btn btn-action">
+                                        <option value="a_voir" style="color: black;">À voir</option>
+                                        <option value="en_cours" style="color: black;">En cours</option>
+                                        <option value="termine" style="color: black;">Terminé</option>
+                                        <option value="abandonne" style="color: black;">Abandonné</option>
+                                    </select>
+
+                                    <button type="submit" class="btn btn-action">Ajouter</button>
+                                </form>
+                            <?php else: ?>
+                                <div class="mt-4">
+                                    <a href="index.php?module=user&route=signIn" class="btn btn-action">Se connecter pour ajouter à ma bibliothèque</a>
+                                </div>
+                            <?php endif; ?>
+
                         </div>
                     </section>
                     <?php if ($saisons !== null): ?>

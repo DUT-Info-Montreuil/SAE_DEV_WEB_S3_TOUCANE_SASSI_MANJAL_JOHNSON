@@ -15,13 +15,12 @@ class PersonalUserLibrary
         <section class="mt-5 mb-5">
             <h2 class="text-white">Bonjour <?= e($user->getPseudo()) ?></h2>
 
-            <!-- Filtres (visuels pour le moment) -->
             <div class="d-flex flex-wrap gap-2 mb-3">
-                <button class="btn btn-action">Tous</button>
-                <button class="btn btn-action">À voir</button>
-                <button class="btn btn-action">En cours</button>
-                <button class="btn btn-action">Terminé</button>
-                <button class="btn btn-action">Abandonné</button>
+                <a href="index.php?module=user&route=profile" class="btn btn-action <?= !isset($_GET['statut']) ? 'actif' : '' ?>">Tous</a>
+                <a href="index.php?module=user&route=profile&statut=a_voir" class="btn btn-action <?= ($_GET['statut'] ?? '') === 'a_voir' ? 'actif' : '' ?>">À voir</a>
+                <a href="index.php?module=user&route=profile&statut=en_cours" class="btn btn-action <?= ($_GET['statut'] ?? '') === 'en_cours' ? 'actif' : '' ?>">En cours</a>
+                <a href="index.php?module=user&route=profile&statut=termine" class="btn btn-action <?= ($_GET['statut'] ?? '') === 'termine' ? 'actif' : '' ?>">Terminé</a>
+                <a href="index.php?module=user&route=profile&statut=abandonne" class="btn btn-action <?= ($_GET['statut'] ?? '') === 'abandonne' ? 'actif' : '' ?>">Abandonné</a>
             </div>
             <div class="barre-recherche d-flex gap-2 gap-sm-3 mb-3">
                 <input class="form-control" type="text" name="q" aria-label="Rechercher dans ma liste" placeholder="Rechercher dans ma liste">
@@ -52,9 +51,6 @@ class PersonalUserLibrary
                                     <?= e($work->getType()) ?> ·
                                     <?= $work->getReleaseDate() ? e((string)$work->getReleaseDate()) : 'Date inconnue' ?>
                                 </p>
-                                <div class="progress mt-2 bg-secondary" style="height: 6px;">
-                                    <div class="progress-bar bg-light" role="progressbar" style="width: 50%;"></div>
-                                </div>
                             </div>
                         </div>
                     </div>
