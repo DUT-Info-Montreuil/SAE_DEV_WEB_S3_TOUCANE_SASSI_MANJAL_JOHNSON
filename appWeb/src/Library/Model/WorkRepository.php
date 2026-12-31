@@ -259,11 +259,19 @@ class WorkRepository extends Database
                         AND s.num_saison = :season_number
                         AND s.nombre_episodes >= :episode_number
                 )");
+
         $request->bindValue(':season_number', $seasonNumber, PDO::PARAM_INT);
         $request->bindValue(':episode_number', $episodeNumber, PDO::PARAM_INT);
         $request->bindValue(':user_id', $userId, PDO::PARAM_INT);
         $request->bindValue(':work_id', $workId, PDO::PARAM_INT);
         $request->execute();
+
+        if ($request->rowCount() > 0 && $this->isProgressionComplete($userId, $workId)) {
+            $update = self::$pdo->prepare("UPDATE suivi
+            SET statut = 'termine', date_maj = CURRENT_TIMESTAMP
+            WHERE id_utilisateur = :user_id AND id_oeuvre = :work_id AND statut = 'en_cours'");
+            $update->execute(['user_id' => $userId, 'work_id' => $workId]);
+        }
 
         return $request->rowCount() > 0;
     }
@@ -289,12 +297,16 @@ class WorkRepository extends Database
         return $request->rowCount() > 0;
     }
 
-    public function addToLibrary(int $userId, int $workId, string $status = 'a_voir'): bool
+    public function addToLibrary(int $userId, int $workId, ?string $status = null): bool
     {
+
+        if ($status === null) {
+            $status = $this->getAutoStatusForLibrary($userId, $workId);
+        }
 
         $statutsAutorises = ['a_voir', 'en_cours', 'termine', 'abandonne'];
         if (!in_array($status, $statutsAutorises, true)) {
-            $status = 'a_voir';
+            $status = 'en_cours';
         }
 
 
@@ -320,5 +332,43 @@ class WorkRepository extends Database
                 'statut' => $status
             ]);
         }
+    }
+
+    public function isProgressionComplete(int $userId, int $workId): bool
+    {
+        $request = self::$pdo->prepare("
+        SELECT 1
+        FROM suivi s
+        WHERE s.id_utilisateur = :user_id
+          AND s.id_oeuvre = :work_id
+          AND s.derniere_saison_vue IS NOT NULL
+          AND s.derniere_saison_vue = (
+              SELECT MAX(num_saison) FROM saison WHERE id_oeuvre = :work_id
+          )
+          AND s.dernier_episode_vu >= (
+              SELECT nombre_episodes FROM saison
+              WHERE id_oeuvre = :work_id AND num_saison = s.derniere_saison_vue
+          )
+    ");
+        $request->execute(['user_id' => $userId, 'work_id' => $workId]);
+        return $request->fetchColumn() !== false;
+    }
+
+    public function getAutoStatusForLibrary(int $userId, int $workId): string
+    {
+        $work = $this->findById($workId);
+        if ($work === null || $work->isFilm()) {
+            return 'en_cours';
+        }
+        return $this->isProgressionComplete($userId, $workId) ? 'termine' : 'en_cours';
+    }
+
+    public function canRate(int $userId, int $workId): bool
+    {
+        $request = self::$pdo->prepare("SELECT 1 FROM suivi
+        WHERE id_utilisateur = :user_id AND id_oeuvre = :work_id
+          AND statut IN ('termine', 'abandonne')");
+        $request->execute(['user_id' => $userId, 'work_id' => $workId]);
+        return $request->fetchColumn() !== false;
     }
 }

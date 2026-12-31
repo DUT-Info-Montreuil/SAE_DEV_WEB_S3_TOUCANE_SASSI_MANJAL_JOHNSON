@@ -25,6 +25,7 @@ class WorkView
         ?array $progress = null
     ): void {
         $reviewView = new ReviewView();
+        $canReview = $progress !== null && in_array($progress['statut'], ['termine', 'abandonne'], true);
         ?>
         <!doctype html>
         <html lang="fr">
@@ -135,42 +136,58 @@ class WorkView
                             <?php endif; ?>
 
                             <?php if ($estConnecte && $csrfToken !== null): ?>
-                                <form action="index.php?module=library&amp;route=add" method="post" class="mt-4 d-flex flex-wrap align-items-center gap-2">
-                                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                                    <input type="hidden" name="id_oeuvre" value="<?= e((string) $work->getId()) ?>">
-
-                                    <select name="statut" class="btn btn-action">
-                                        <option value="a_voir" style="color: black;">À voir</option>
-                                        <option value="en_cours" style="color: black;">En cours</option>
-                                        <option value="termine" style="color: black;">Terminé</option>
-                                        <option value="abandonne" style="color: black;">Abandonné</option>
-                                    </select>
-
-                                    <button type="submit" class="btn btn-action">Ajouter</button>
-                                </form>
+                                <?php if ($progress === null): ?>
+                                    <div class="mt-4">
+                                        <form action="index.php?module=library&amp;route=add" method="post">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                            <input type="hidden" name="id_oeuvre" value="<?= e((string) $work->getId()) ?>">
+                                            <button type="submit" class="btn btn-action">Ajouter à ma bibliothèque</button>
+                                        </form>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="mt-4">
+                                        <form action="index.php?module=library&amp;route=add" method="post"
+                                              class="d-flex flex-wrap align-items-center gap-2">
+                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                            <input type="hidden" name="id_oeuvre" value="<?= e((string) $work->getId()) ?>">
+                                            <label class="visually-hidden" for="statut-suivi">Statut dans ma bibliothèque</label>
+                                            <select id="statut-suivi" name="statut" class="btn btn-action"
+                                                    onchange="this.form.submit()">
+                                                <option value="a_voir" style="color: black;" <?= $progress['statut'] === 'a_voir' ? 'selected' : '' ?>>À voir</option>
+                                                <option value="en_cours" style="color: black;" <?= $progress['statut'] === 'en_cours' ? 'selected' : '' ?>>En cours</option>
+                                                <option value="termine" style="color: black;" <?= $progress['statut'] === 'termine' ? 'selected' : '' ?>>Terminé</option>
+                                                <option value="abandonne" style="color: black;" <?= $progress['statut'] === 'abandonne' ? 'selected' : '' ?>>Abandonné</option>
+                                            </select>
+                                            <noscript>
+                                                <button type="submit" class="btn btn-action">Mettre à jour</button>
+                                            </noscript>
+                                        </form>
+                                    </div>
+                                <?php endif; ?>
                             <?php elseif (!$estConnecte): ?>
                                 <div class="mt-4">
-                                    <a href="index.php?module=user&route=signIn" class="btn btn-action">Se connecter pour ajouter à ma bibliothèque</a>
+                                    <a href="index.php?module=user&amp;route=signIn" class="btn btn-action">
+                                        Se connecter pour ajouter à ma bibliothèque
+                                    </a>
                                 </div>
                             <?php endif; ?>
                         </div>
                         <section id="notes" aria-labelledby="titre-notes">
                             <h2 id="titre-notes">Notes</h2>
                             <?php $reviewView->displayRatings($avis, $work->getAverageRating()); ?>
-                            <?php if ($hasWatched && $csrfToken !== null): ?>
+                            <?php if ($canReview && $csrfToken !== null): ?>
                                 <?php $reviewView->displayRatingForm((int) $work->getId(), $userRating, $csrfToken); ?>
-                            <?php elseif ($csrfToken !== null): ?>
-                                <form class="mb-3" id="visionnage" action="index.php?module=library&amp;route=markWatched"
-                                    method="post">
-                                    <input type="hidden" name="id" value="<?= e((string) $work->getId()) ?>">
-                                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                                    <button class="btn btn-action" type="submit">
-                                        <?= $work->isFilm() ? 'Marquer ce film comme vu' : 'Marquer cette série comme terminée' ?>
-                                    </button>
-                                </form>
+                            <?php elseif ($estConnecte && $csrfToken !== null): ?>
+                                <p class="mt-2">
+                                    Pour noter cette œuvre, vous devez d’abord la marquer comme
+                                    <strong>terminée</strong> ou <strong>abandonnée</strong> dans le sélecteur ci-dessus.
+                                </p>
                             <?php elseif (!$estConnecte): ?>
-                                <p><a class="btn-nav" href="index.php?module=user&amp;route=signIn">Se connecter pour noter cette
-                                        œuvre</a></p>
+                                <p>
+                                    <a class="btn-nav" href="index.php?module=user&amp;route=signIn">
+                                        Se connecter pour noter cette œuvre
+                                    </a>
+                                </p>
                             <?php endif; ?>
                         </section>
                     </section>
@@ -205,7 +222,7 @@ class WorkView
                             <?php endforeach; ?>
                         </section>
                     <?php endif; ?>
-                    <?php $reviewView->displayAvis($avis, (int) $work->getId(), $userComment, $csrfToken, $hasWatched); ?>
+                    <?php $reviewView->displayAvis($avis, (int) $work->getId(), $userComment, $csrfToken, $canReview); ?>
                 </section>
             </main>
         </body>

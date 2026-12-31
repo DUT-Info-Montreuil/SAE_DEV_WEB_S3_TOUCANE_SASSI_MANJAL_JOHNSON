@@ -87,20 +87,19 @@ class LibraryController
 
         $userId = $_SESSION['utilisateur_id'] ?? null;
         $isConnected = $userId !== null;
-        $hasWatched = $isConnected && $this->workRepository->hasWatched((int) $userId, $idWork);
+        $canRate = $isConnected && $this->workRepository->canRate((int) $userId, $idWork);
         $userRating = null;
         $userComment = null;
         $csrfToken = $isConnected ? Csrf::token() : null;
-        if ($hasWatched) {
+        if ($canRate) {
             $userRating = $this->reviewRepository->findUserRating((int) $userId, $idWork);
             $userComment = $this->reviewRepository->findUserComment((int) $userId, $idWork);
         }
 
         $avis = $this->reviewRepository->findByWorkId($idWork, $isConnected ? (int) $userId : null);
         $seasons = $work->isFilm() ? null : $this->workRepository->findSeasonsBySerieId($idWork);
-        $progress = $isConnected && !$work->isFilm()
-            ? $this->workRepository->findProgress((int) $userId, $idWork) : null;
-        $this->workView->displayWork($work, $isConnected, $seasons, $avis, $userRating, $csrfToken, $userComment, $hasWatched, $progress);
+        $progress = $isConnected ? $this->workRepository->findProgress((int) $userId, $idWork) : null;
+        $this->workView->displayWork($work, $isConnected, $seasons, $avis, $userRating, $csrfToken, $userComment, $canRate, $progress);
     }
 
     public function markWatched(): void
@@ -179,7 +178,7 @@ class LibraryController
 
     private function requireWatchedWork(int $userId, int $workId): void
     {
-        if ($this->workRepository->hasWatched($userId, $workId)) {
+        if ($this->workRepository->canRate($userId, $workId)) {
             return;
         }
         if ($this->workRepository->findById($workId) === null) {
@@ -288,9 +287,9 @@ class LibraryController
         }
 
         $workId = $this->readPositiveId($_POST['id_oeuvre'] ?? null, 'Identifiant d’œuvre invalide.');
-        $statut = is_string($_POST['statut'] ?? null) ? trim($_POST['statut']) : 'a_voir';
+        $statut = is_string($_POST['statut'] ?? null) ? trim($_POST['statut']) : null;
         if (!in_array($statut, ['a_voir', 'en_cours', 'termine', 'abandonne'], true)) {
-            $statut = 'a_voir';
+            $statut = null;
         }
 
         $userId = (int) $_SESSION['utilisateur_id'];
