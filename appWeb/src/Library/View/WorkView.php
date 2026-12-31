@@ -124,13 +124,15 @@ class WorkView
                                         <p>Cette série est actuellement
                                             <?= e(['a_voir' => 'à voir', 'termine' => 'terminée', 'abandonne' => 'abandonnée'][$progress['statut']] ?? $progress['statut']) ?>.
                                         </p>
-                                        <form method="post" action="index.php?module=library&amp;route=resumeSeries">
-                                            <input type="hidden" name="id" value="<?= e((string) $work->getId()) ?>">
-                                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-                                            <button class="btn btn-action" type="submit">
-                                                <?= $progress['statut'] === 'a_voir' ? 'Commencer cette série' : 'Reprendre cette série' ?>
-                                            </button>
-                                        </form>
+                                        <?php if ($progress['statut'] !== 'termine'): ?>
+                                            <form method="post" action="index.php?module=library&amp;route=resumeSeries">
+                                                <input type="hidden" name="id" value="<?= e((string) $work->getId()) ?>">
+                                                <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+                                                <button class="btn btn-action" type="submit">
+                                                    <?= $progress['statut'] === 'a_voir' ? 'Commencer cette série' : 'Reprendre cette série' ?>
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
                                     <?php endif; ?>
                                 </section>
                             <?php endif; ?>
