@@ -173,7 +173,7 @@ class WorkRepository extends Database
      * Récupère les œuvres suivies par un utilisateur.
      * @return Work[]
      */
-    public function findUserFollowingWorkByUserId(int $userId, ?string $statutFilter = null): array
+    public function findUserFollowingWorkByUserId(int $userId, ?string $statutFilter = null, $search = ''): array
     {
         $sql = 'SELECT o.*, o.id_oeuvre AS id, o.type AS type_oeuvre,
                     o.annee_sortie AS date_sortie, o.duree_minutes AS duree,
@@ -189,6 +189,13 @@ class WorkRepository extends Database
         if ($statutFilter !== null && in_array($statutFilter, ['a_voir', 'en_cours', 'termine', 'abandonne'])) {
             $sql .= ' AND s.statut = :statut';
             $params['statut'] = $statutFilter;
+        }
+
+        if (trim($search) !== '') {
+            $where = $this->buildWhereClause(['q' => $search], $params);
+            if ($where !== '') {
+                $sql .= ' AND ' . preg_replace('/^\s*WHERE\s+/i', '', $where);
+            }
         }
 
         $sql .= ' ORDER BY s.date_maj DESC, lower(o.titre) ASC';

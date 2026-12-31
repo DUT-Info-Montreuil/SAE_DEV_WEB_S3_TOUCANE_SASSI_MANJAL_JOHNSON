@@ -25,6 +25,9 @@ class HeaderView
                 <a href="#" class="btn-nav">Notifications</a>
 
                 <?php if ($isConnected): ?>
+                    <a href="index.php?module=library&amp;route=myLibrary" class="btn-nav <?= $activeRoute === 'myLibrary' ? 'actif' : '' ?>">
+                        Bibliothèque
+                    </a>
                     <a href="index.php?module=user&route=profile" class="btn-nav <?= $activeRoute === 'profile' ? 'actif' : '' ?>">
                         Profil
                     </a>

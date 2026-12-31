@@ -446,5 +446,41 @@ class LibraryController
         header('Location: index.php?module=library&route=work&id=' . (int) $avis['id_oeuvre'] . '#avis', true, 303);
     }
 
+    public function myLibrary(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION['utilisateur_id'])) {
+            header('Location: index.php?module=user&route=signIn', true, 303);
+            exit;
+        }
+
+        $userId = (int) $_SESSION['utilisateur_id'];
+
+        $statut = is_string($_GET['statut'] ?? null) ? trim($_GET['statut']) : null;
+        if (!in_array($statut, ['a_voir', 'en_cours', 'termine', 'abandonne'], true)) {
+            $statut = null;
+        }
+
+        $recherche = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+
+        $works = $this->workRepository->findUserFollowingWorkByUserId($userId, $statut, $recherche);
+
+        require_once __DIR__ . '/../../User/Model/UserRepository.php';
+        $userRepository = new UserRepository();
+        $user = $userRepository->findById($userId);
+
+        if ($user === null) {
+            http_response_code(404);
+            exit('Utilisateur introuvable.');
+        }
+
+        require_once __DIR__ . '/../../User/View/PersonalLibraryView.php';
+        $view = new PersonalLibraryView();
+        $view->display($user, $works, Csrf::token());
+    }
+
 }
 

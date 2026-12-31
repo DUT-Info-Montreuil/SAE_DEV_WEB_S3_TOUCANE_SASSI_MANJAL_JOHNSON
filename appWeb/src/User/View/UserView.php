@@ -1,18 +1,15 @@
 <?php
 require_once __DIR__ . '/../../Common/Xss.php';
 require_once __DIR__ . '/../Model/User.php';
-require_once __DIR__ . '/PersonalUserLibrary.php';
 require_once __DIR__ . '/EditProfileUser.php';
 require_once __DIR__ . '/../../Common/HeaderView.php';
 
 class UserView
 {
     private EditProfileUser $editProfileUser;
-    private PersonalUserLibrary $personalLibrary;
 
     public function __construct()
     {
-        $this->personalLibrary = new PersonalUserLibrary();
         $this->editProfileUser = new EditProfileUser();
     }
 
@@ -64,11 +61,6 @@ class UserView
                 <?php if (isset($_GET['edit']) && $_GET['edit'] === '1'): ?>
                     <!-- Si on clique sur "Modifier Profil", on affiche le formulaire -->
                     <?php $this->editProfileUser->display($csrfToken, $values, $errors); ?>
-                <?php else: ?>
-                    <!-- Sinon, on affiche la bibliothèque personnelle -->
-                    <section class="mt-5 mb-5">
-                        <?php $this->personalLibrary->display($user, $works, $csrfToken); ?>
-                    </section>
                 <?php endif; ?>
             </main>
         </body>

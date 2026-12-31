@@ -47,6 +47,8 @@ class LibraryRouter
             $controller->setEpisodeWatched();
         } elseif ($route === 'deleteComment') {
             $controller->deleteComment();
+        } elseif ($route === 'myLibrary') {
+            $controller->myLibrary();
         } else {
             http_response_code(404);
             die('Route inconnue dans catalogue');

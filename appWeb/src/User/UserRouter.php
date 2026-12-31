@@ -15,8 +15,6 @@ class UserRouter
             $controller->registration();
         } elseif ($route === 'signIn') {
             $controller->signIn();
-        } elseif ($route === 'myLibrary') {
-            $controller->myLibrary();
         } elseif ($route === 'updateStatut') {
             $controller->updateStatut();
         } elseif ($route === 'signOut' || $route === 'deconnexion') {
